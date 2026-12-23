@@ -3119,7 +3119,8 @@ function cyclePart(pNum, slot) {
   p.ready = false;
   sfx.click();
   rebuildMechaMesh(pNum);
-  spawnBurstParticles(pNum === 1 ? -3.1 : 3.1, 2.0, 0, FAMILY_META[p.build[slot]].accent, 12);
+  const fxY = slot === "head" ? 3.25 : (slot === "legs" ? 0.85 : 2.15);
+  spawnFamilyVfx_(p.build[slot], pNum === 1 ? -3.1 : 3.1, fxY, 0, 0.82);
   renderBuildPads();
 }
 
@@ -4126,7 +4127,7 @@ function buildColosseumArena() {
 }
 
 let cachedArmorBumpTex = null;
-const loadedGlbTemplates = { 1: null, 2: null };
+const loadedGlbTemplates = { 1: null, 2: null, parts: null };
 let glbPreloadStarted = false;
 
 function preloadBlenderMechas_() {
@@ -4140,16 +4141,132 @@ function preloadBlenderMechas_() {
       map[pNum],
       function (gltf) {
         loadedGlbTemplates[pNum] = gltf;
-        if (tScene && appState.page === "arena") {
-          rebuildMechaMesh(pNum);
-        }
+        if (tScene && appState.page === "arena") rebuildMechaMesh(pNum);
       },
       undefined,
-      function () {
-        // หากโหลด GLB ไม่สำเร็จ จะใช้โมเดล Procedural สำรองต่อได้ทันที
-      }
+      function () {}
     );
   });
+  loader.load(
+    "./assets/modular_parts.glb",
+    function (gltf) {
+      loadedGlbTemplates.parts = gltf;
+      if (tScene && appState.page === "arena") {
+        rebuildMechaMesh(1);
+        rebuildMechaMesh(2);
+      }
+    },
+    undefined,
+    function () {}
+  );
+}
+
+// เอฟเฟกต์ประจำตระกูลทั้ง 4 (พยัคฆ์ / คชสาร / อินทรี / นาคา)
+function spawnFamilyVfx_(family, x, y, z, power) {
+  if (!tScene) return;
+  const sc = power || 1.0;
+  if (family === "tiger") {
+    spawnShockwave(x, y, z, 0xFFB820, 2.8 * sc);
+    spawnBurstParticles(x, y, z, 0xFFD54F, Math.round(18 * sc));
+    spawnBurstParticles(x, y, z, 0xFF8F00, Math.round(10 * sc));
+  } else if (family === "elephant") {
+    spawnShockwave(x, 0.25, z, 0x93C5FD, 4.2 * sc);
+    spawnBurstParticles(x, 0.45, z, 0xD6C2A2, Math.round(22 * sc));
+    spawnBurstParticles(x, y, z, 0x60A5FA, Math.round(12 * sc));
+    game.cameraShake = Math.max(game.cameraShake || 0, 0.44 * sc);
+  } else if (family === "eagle") {
+    spawnShockwave(x, y, z, 0x22D3EE, 3.1 * sc);
+    spawnShockwave(x, y + 0.35, z, 0xE0F2FE, 2.1 * sc);
+    spawnBurstParticles(x, y, z, 0x38BDF8, Math.round(20 * sc));
+  } else if (family === "naga") {
+    spawnShockwave(x, y, z, 0x10B981, 3.4 * sc);
+    spawnShockwave(x, y - 0.3, z, 0x34D399, 2.4 * sc);
+    spawnBurstParticles(x, y, z, 0x10B981, Math.round(20 * sc));
+    spawnBurstParticles(x, y, z, 0xF5B82E, Math.round(8 * sc));
+  }
+}
+
+// สวมอุปกรณ์ชิ้นใหม่จาก Blender modular_parts.glb แทนที่ชิ้นเดิมจริงทั้ง 4 ช่อง!
+function swapModularBlenderParts_(pNum, cloneRoot, joints, teamPrimaryMat, teamSecondaryMat) {
+  const partsGltf = loadedGlbTemplates.parts;
+  if (!partsGltf || !partsGltf.scene) return null;
+
+  const b = game.players[pNum].build;
+  const clonePart = function (nodeName) {
+    const src = partsGltf.scene.getObjectByName(nodeName);
+    if (!src) return null;
+    const c = src.clone(true);
+    c.position.set(0, 0, 0);
+    c.rotation.set(0, 0, 0);
+    c.traverse(function (ch) {
+      if (ch.isMesh) {
+        ch.castShadow = true;
+        ch.receiveShadow = true;
+        if (ch.material && ch.material.name === "MAT_Primary" && teamPrimaryMat) {
+          ch.material = teamPrimaryMat;
+        } else if (ch.material && ch.material.name === "MAT_Secondary" && teamSecondaryMat) {
+          ch.material = teamSecondaryMat;
+        }
+      }
+    });
+    return c;
+  };
+
+  // 1) เปลี่ยนหัวทั้งหัวแทนของเดิม
+  const headPart = clonePart("PART_head_" + b.head);
+  if (headPart && joints.head) {
+    joints.head.children.slice().forEach(function (ch) { ch.visible = false; });
+    joints.head.add(headPart);
+  }
+
+  // 2) เปลี่ยนแขนซ้าย + อาวุธแทนของเดิม
+  const leftPart = clonePart("PART_left_" + b.left);
+  if (leftPart && joints.elbowL) {
+    joints.elbowL.children.slice().forEach(function (ch) {
+      if (ch.name.indexOf("Arm_Forearm_L") === 0 || ch.name.indexOf("Arm_OuterPlate_L") === 0 ||
+          ch.name.indexOf("Arm_Wrist") === 0 || ch.name.indexOf("Hand_Fist_L") === 0) {
+        ch.visible = false;
+      }
+    });
+    joints.elbowL.add(leftPart);
+  }
+
+  // 3) เปลี่ยนแขนขวา + อาวุธแทนของเดิม
+  const rightPart = clonePart("PART_right_" + b.right);
+  if (rightPart && joints.elbowR) {
+    joints.elbowR.children.slice().forEach(function (ch) {
+      if (ch.name.indexOf("Arm_Forearm_R") === 0 || ch.name.indexOf("Arm_OuterPlate_R") === 0 ||
+          ch.name.indexOf("Arm_Wrist") === 0 || ch.name.indexOf("Hand_Fist_R") === 0) {
+        ch.visible = false;
+      }
+    });
+    joints.elbowR.add(rightPart);
+  }
+
+  // 4) เปลี่ยนขาท่อนล่าง + สนับเข่า + บูททั้ง 2 ข้างแทนของเดิม!
+  const legLPart = clonePart("PART_legs_" + b.legs + "_L");
+  const legRPart = clonePart("PART_legs_" + b.legs + "_R");
+  if (legLPart && joints.kneeL && legRPart && joints.kneeR) {
+    [joints.kneeL, joints.kneeR].forEach(function (kj) {
+      kj.children.slice().forEach(function (ch) {
+        if (ch.name.indexOf("Knee_Guard") === 0 || ch.name.indexOf("Leg_Shin") === 0 ||
+            ch.name.indexOf("Leg_SideTick") === 0 || ch.name.indexOf("Leg_BackTick") === 0 ||
+            ch.name.indexOf("Leg_Calf") === 0 || ch.name.indexOf("JOINT_Ankle") === 0) {
+          ch.visible = false;
+        }
+      });
+    });
+    joints.kneeL.add(legLPart);
+    joints.kneeR.add(legRPart);
+  }
+
+  // หางพญานาคเกราะปล้อง (เมื่อเลือกขานาคา)
+  let tail = null;
+  if (b.legs === "naga" && joints.pelvis) {
+    tail = clonePart("PART_legs_naga_TAIL");
+    if (tail) joints.pelvis.add(tail);
+  }
+  return tail;
 }
 
 // สร้างอาวุธเสริมประจำตระกูล 4 ตระกูล × 4 ชิ้นส่วน สำหรับติดบนตัวหุ่น Blender GLB
@@ -4315,6 +4432,7 @@ function buildRigFromGlb_(pNum) {
 
   const clone = gltf.scene.clone(true);
   let clonedPrimaryMat = null;
+  let clonedSecondaryMat = null;
   let basePrimaryHex = isP1 ? 0xB8323F : 0x285FB0;
 
   clone.traverse(function (node) {
@@ -4327,6 +4445,9 @@ function buildRigFromGlb_(pNum) {
           basePrimaryHex = clonedPrimaryMat.color.getHex();
         }
         node.material = clonedPrimaryMat;
+      } else if (node.material && node.material.name === "MAT_Secondary") {
+        if (!clonedSecondaryMat) clonedSecondaryMat = node.material.clone();
+        node.material = clonedSecondaryMat;
       }
     }
   });
@@ -4351,7 +4472,12 @@ function buildRigFromGlb_(pNum) {
     return null;
   }
 
-  const tail = attachModularWeapons_(pNum, { pelvis: pelvis, head: head, elbowL: elL, elbowR: elR });
+  let tail = null;
+  if (loadedGlbTemplates.parts) {
+    tail = swapModularBlenderParts_(pNum, clone, { pelvis: pelvis, head: head, elbowL: elL, elbowR: elR, kneeL: kneeL, kneeR: kneeR }, clonedPrimaryMat, clonedSecondaryMat);
+  } else {
+    tail = attachModularWeapons_(pNum, { pelvis: pelvis, head: head, elbowL: elL, elbowR: elR });
+  }
   tScene.add(wrapper);
 
   return {
@@ -5082,8 +5208,7 @@ function updateGameLogic(dt) {
         if (impactLight) impactLight.intensity = 5.5;
         const hx = pNum === 1 ? 1.4 : -1.4;
         sfx.hit();
-        spawnBurstParticles(hx, 2.1, 0, FAMILY_META[p.attack.weapon.family].accent, 18);
-        spawnShockwave(hx, 2.0, 0, pNum === 1 ? 0xFF7043 : 0x38BDF8, 2.6);
+        spawnFamilyVfx_(p.attack.weapon.family, hx, 2.1, 0, 1.05);
         updateBattleHud();
         checkMatchEnd();
       }
