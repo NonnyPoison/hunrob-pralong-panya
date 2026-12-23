@@ -919,6 +919,244 @@
     .res-box.p2 { background: var(--p2-soft); border: 1px solid var(--p2); }
 
     /* ============================================================
+       Esports Glassmorphic UI Overhaul (เริ่มเล่นได้ทันทีบนฉาก 3D!)
+       ============================================================ */
+    .title-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 16;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 20px 16px;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 45%, rgba(15,35,66,0.0) 38%, rgba(8,18,38,0.42) 100%);
+    }
+    .title-overlay.show { display: flex; }
+
+    .title-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+    }
+    .title-quick-btns {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+    .glass-pill-btn {
+      background: rgba(10, 22, 44, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 224, 130, 0.42);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .glass-pill-btn:hover {
+      background: rgba(20, 42, 78, 0.90);
+      border-color: #FFE082;
+      transform: translateY(-1px);
+    }
+
+    .title-hero-center {
+      text-align: center;
+      margin: 0 auto;
+      pointer-events: none;
+    }
+    .title-eyebrow {
+      display: inline-block;
+      background: rgba(10, 22, 44, 0.74);
+      color: #FFE082;
+      border: 1px solid rgba(245, 184, 46, 0.65);
+      border-radius: 999px;
+      padding: 3px 16px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      backdrop-filter: blur(8px);
+    }
+    .title-logo-text {
+      font-size: clamp(32px, 5vw, 60px);
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.06;
+      text-shadow: 0 4px 0 #0B1B36, 0 10px 28px rgba(0, 0, 0, 0.55);
+      letter-spacing: 0.01em;
+    }
+
+    .title-dock {
+      pointer-events: auto;
+      align-self: center;
+      width: min(980px, 96vw);
+      background: linear-gradient(180deg, rgba(11, 24, 48, 0.84) 0%, rgba(8, 17, 36, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid rgba(245, 184, 46, 0.72);
+      border-radius: 22px;
+      padding: 14px 20px 16px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .title-chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+    .set-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #E2E8F0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .set-chip:hover { background: rgba(255, 255, 255, 0.16); }
+    .set-chip.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(37, 99, 235, 0.42));
+      border-color: #60A5FA;
+      color: #FFFFFF;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+    .dock-select {
+      background: rgba(255, 255, 255, 0.10);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    .dock-select option { color: #0F172A; background: #FFFFFF; }
+
+    .title-cta-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-hero-play {
+      background: linear-gradient(135deg, #FFD24C 0%, #F59E0B 100%);
+      color: #0B1B36;
+      border: 2px solid #FFF4C2;
+      border-radius: 16px;
+      padding: 13px 40px;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(245, 158, 11, 0.50), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.12s, box-shadow 0.15s, filter 0.15s;
+    }
+    .btn-hero-play:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.06);
+      box-shadow: 0 12px 32px rgba(245, 158, 11, 0.65);
+    }
+    .btn-hero-play:active { transform: scale(0.98); }
+
+    .btn-hero-build {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      border: 2px solid rgba(147, 197, 253, 0.65);
+      border-radius: 16px;
+      padding: 13px 26px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .btn-hero-build:hover {
+      background: rgba(59, 130, 246, 0.30);
+      transform: translateY(-2px);
+    }
+
+    /* อัปเกรด HUD & Panels เป็นธีม Dark Glass Esports ทั้งหมด */
+    .fighter-hud {
+      background: rgba(10, 22, 44, 0.80) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      color: #FFFFFF;
+      border-width: 2px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38) !important;
+    }
+    .fighter-hud.p1 .fighter-name-row { color: #FF8A8A; }
+    .fighter-hud.p2 .fighter-name-row { color: #7CC4FF; }
+    .hp-track { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2); }
+
+    .build-card {
+      background: rgba(10, 22, 44, 0.84) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      color: #F8FAFC;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+    }
+    .build-card.p1 h3 { color: #FF8A8A; }
+    .build-card.p2 h3 { color: #7CC4FF; }
+    .build-stats-bar { color: #FFE082 !important; }
+    .part-btn {
+      background: rgba(255, 255, 255, 0.09) !important;
+      border-color: rgba(255, 255, 255, 0.22) !important;
+      color: #F8FAFC !important;
+      transition: all 0.12s;
+    }
+    .part-btn:hover { background: rgba(255, 255, 255, 0.18) !important; transform: translateY(-1px); }
+    .part-btn .wname { color: #FFFFFF !important; }
+    .part-btn .wstat { color: #CBD5E1 !important; }
+
+    .question-strip {
+      background: rgba(10, 22, 44, 0.88) !important;
+      backdrop-filter: blur(12px) !important;
+      border: 2px solid rgba(245, 184, 46, 0.82) !important;
+      color: #FFFFFF;
+    }
+    .q-meta { color: #93C5FD !important; }
+    .q-main-text { color: #FFFFFF !important; }
+
+    .key-pad {
+      background: rgba(8, 18, 36, 0.62) !important;
+      backdrop-filter: blur(10px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .choice-btn {
+      background: rgba(15, 32, 60, 0.90) !important;
+      color: #FFFFFF !important;
+      transition: transform 0.08s, background 0.12s, box-shadow 0.12s;
+    }
+    .choice-btn:hover {
+      background: rgba(28, 56, 102, 0.96) !important;
+      transform: translateY(-1px);
+    }
+
+    .result-card {
+      background: linear-gradient(180deg, rgba(13, 28, 54, 0.94) 0%, rgba(8, 18, 36, 0.98) 100%) !important;
+      color: #FFFFFF;
+    }
+    .result-card h2 { color: #FFD24C !important; }
+    .res-box.p1 { background: rgba(214, 57, 57, 0.22) !important; color: #FFE5E5; }
+    .res-box.p2 { background: rgba(31, 111, 235, 0.22) !important; color: #E5F0FF; }
+
+    /* ============================================================
        Responsive Design
        ============================================================ */
     @media (max-width: 900px) {
@@ -1330,6 +1568,46 @@
 
           <!-- ป้ายแจ้งเหตุการณ์กลางจอ -->
           <div class="floating-banner" id="floatingBanner">CLASH!</div>
+
+          <!-- หน้าจอเริ่มต้น (เริ่มเล่นได้ทันทีบนฉากโคลอสเซียม 3 มิติ!) -->
+          <div class="title-overlay" id="titleOverlay">
+            <div class="title-top-row">
+              <div class="title-quick-btns">
+                <button class="glass-pill-btn" onclick="exitTitleToMenu('howto')">📖 วิธีเล่น</button>
+                <button class="glass-pill-btn" onclick="exitTitleToMenu('history')">📜 ประวัติ</button>
+                <button class="glass-pill-btn" onclick="exitTitleToMenu('dashboard')" id="titleMenuBtn">📊 เมนู/Admin</button>
+              </div>
+              <div class="title-quick-btns">
+                <button class="glass-pill-btn" id="titleMuteBtn" onclick="toggleMute()">🔊 เสียง</button>
+              </div>
+            </div>
+
+            <div class="title-hero-center">
+              <div class="title-eyebrow">3D MECHA QUIZ BATTLE • 2 PLAYERS</div>
+              <div class="title-logo-text">หุ่นรบประลองปัญญา</div>
+            </div>
+
+            <div class="title-dock">
+              <div class="title-chips-row" id="titleSetChips">
+                <span style="color:#CBD5E1;font-size:13px;">กำลังโหลดชุดคำถาม...</span>
+              </div>
+              <div class="title-cta-row">
+                <select class="dock-select" id="titleTimeSelect" onchange="syncQuickSettings()">
+                  <option value="10">⏱ 10 วิ/ข้อ</option>
+                  <option value="20" selected>⏱ 20 วิ/ข้อ</option>
+                  <option value="30">⏱ 30 วิ/ข้อ</option>
+                  <option value="0">⏱ ไม่จำกัด</option>
+                </select>
+                <select class="dock-select" id="titleLengthSelect" onchange="syncQuickSettings()">
+                  <option value="short">⚡ แมตช์สั้น</option>
+                  <option value="normal" selected>⚔️ แมตช์ปกติ</option>
+                  <option value="long">🛡️ แมตช์ยาว</option>
+                </select>
+                <button class="btn-hero-play" id="heroStartBtn" onclick="quickStartFromTitle(false)">⚔️ เริ่มเล่นเลย!</button>
+                <button class="btn-hero-build" onclick="quickStartFromTitle(true)">🛠️ ประกอบหุ่น</button>
+              </div>
+            </div>
+          </div>
 
           <!-- หน้าประกอบหุ่น 3 มิติ -->
           <div class="build-overlay" id="buildOverlay">
@@ -1895,6 +2173,7 @@ function refreshBootstrap(callback) {
         if (lSel) lSel.value = (res.settings && res.settings.matchLength) || "normal";
         renderDashboard();
         renderPlaySetSelection();
+        renderTitleSetChips();
         populateHistorySubjectFilter();
         renderHistoryTable();
         renderAdminSetsTable();
@@ -2086,6 +2365,7 @@ function togglePlaySet(id, isChecked) {
   if (isChecked && idx < 0) appState.selectedPlaySetIds.push(id);
   if (!isChecked && idx >= 0) appState.selectedPlaySetIds.splice(idx, 1);
   renderPlaySetSelection();
+  renderTitleSetChips();
 }
 
 function toggleSelectAllSets() {
@@ -2577,7 +2857,10 @@ const sfx = {
 
 function toggleMute() {
   sfx.muted = !sfx.muted;
-  document.getElementById("muteBtn").textContent = sfx.muted ? "🔇" : "🔊";
+  const mb = document.getElementById("muteBtn");
+  if (mb) mb.textContent = sfx.muted ? "🔇" : "🔊";
+  const tmb = document.getElementById("titleMuteBtn");
+  if (tmb) tmb.textContent = sfx.muted ? "🔇 ปิดเสียง" : "🔊 เสียง";
 }
 
 // ============================================================
@@ -2808,7 +3091,95 @@ function rematchSameSets() {
 
 function exitArena() {
   stopGameLoop();
+  document.getElementById("titleOverlay").classList.remove("show");
   navigate("play");
+}
+
+function exitTitleToMenu(page) {
+  stopGameLoop();
+  document.getElementById("titleOverlay").classList.remove("show");
+  navigate(page);
+}
+
+function renderTitleSetChips() {
+  const box = document.getElementById("titleSetChips");
+  if (!box) return;
+  const activeSets = (appState.bootstrap.sets || []).filter(function (s) { return s.active && s.validQuestions > 0; });
+  if (activeSets.length === 0) {
+    box.innerHTML = '<span style="color:#CBD5E1;font-size:13px;">กำลังโหลดชุดคำถาม...</span>';
+    return;
+  }
+  box.innerHTML = activeSets.map(function (s) {
+    const on = appState.selectedPlaySetIds.indexOf(s.id) >= 0;
+    return (
+      '<button type="button" class="set-chip ' + (on ? 'active' : '') + '" onclick="togglePlaySet(\'' + escHtml(s.id) + '\', ' + (!on) + ')">' +
+        (on ? '✓ ' : '') + escHtml(s.subject || s.name) + ' (' + s.validQuestions + ')' +
+      '</button>'
+    );
+  }).join("");
+}
+
+function syncQuickSettings() {
+  const t = document.getElementById("titleTimeSelect").value;
+  const l = document.getElementById("titleLengthSelect").value;
+  document.getElementById("gameTimeSelect").value = t;
+  document.getElementById("gameLengthSelect").value = l;
+  game.timePerQuestion = Number(t);
+  game.matchLength = l;
+}
+
+function openTitleArena() {
+  navigate("arena");
+  game.phase = "title";
+  document.getElementById("titleOverlay").classList.add("show");
+  document.getElementById("buildOverlay").classList.remove("show");
+  document.getElementById("battleTopHud").style.display = "none";
+  document.getElementById("battleBottomOverlay").classList.remove("show");
+  document.getElementById("resultOverlay").classList.remove("show");
+  const mBtn = document.getElementById("titleMenuBtn");
+  if (mBtn) mBtn.style.display = appState.playerOnlyMode ? "none" : "inline-flex";
+  document.getElementById("titleTimeSelect").value = appState.bootstrap.settings.timePerQuestion || "20";
+  document.getElementById("titleLengthSelect").value = appState.bootstrap.settings.matchLength || "normal";
+  renderTitleSetChips();
+  initThreeArena();
+  rebuildMechaMesh(1);
+  rebuildMechaMesh(2);
+  startGameLoop();
+}
+
+function quickStartFromTitle(goBuild) {
+  syncQuickSettings();
+  if (appState.selectedPlaySetIds.length === 0) {
+    showToast("กรุณาแตะเลือกวิชาอย่างน้อย 1 ชุดด้านบนก่อนครับ", "warn");
+    return;
+  }
+  showLoading("กำลังโหลดคำถามเข้าสนาม...");
+  google.script.run
+    .withSuccessHandler(function (res) {
+      hideLoading();
+      if (!res || !res.ok) {
+        showToast((res && res.message) || "ไม่สามารถโหลดคำถามได้", "error");
+        return;
+      }
+      game.questionsPool = res.questions || [];
+      game.setNames = res.setNames || "";
+      document.getElementById("titleOverlay").classList.remove("show");
+      if (goBuild) {
+        enterBuildPhase();
+      } else {
+        navigate("arena");
+        initThreeArena();
+        rebuildMechaMesh(1);
+        rebuildMechaMesh(2);
+        startGameLoop();
+        startBattle();
+      }
+    })
+    .withFailureHandler(function (err) {
+      hideLoading();
+      showToast("โหลดคำถามไม่สำเร็จ: " + err.message, "error");
+    })
+    .getQuestionsForGame(appState.selectedPlaySetIds);
 }
 
 function showBanner(text, dur) {
@@ -4835,8 +5206,8 @@ function updateSceneAnimation(dt, elapsed) {
       sx = (Math.random() - 0.5) * game.cameraShake;
       sy = (Math.random() - 0.5) * game.cameraShake;
     }
-    const targetZ = game.phase === "build" ? 11.8 : 12.6;
-    const targetY = game.phase === "build" ? 3.25 : 3.75;
+    const targetZ = (game.phase === "build" || game.phase === "title") ? 11.4 : 12.6;
+    const targetY = (game.phase === "build" || game.phase === "title") ? 3.15 : 3.75;
     tCamera.position.set(sx, targetY + sy, targetZ);
     tCamera.lookAt(0, 1.85, 0);
   }
@@ -4846,19 +5217,19 @@ function updateSceneAnimation(dt, elapsed) {
 // 13. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ (ไม่บล็อกการโหลดด้วย getLocation)
 // ============================================================
 function applyInitialMode(isPlayerOnly) {
+  if (appState.playerOnlyMode && isPlayerOnly) return;
   appState.playerOnlyMode = !!isPlayerOnly;
   updateAdminUI();
   if (appState.playerOnlyMode) {
-    navigate("play");
+    openTitleArena();
   }
 }
 
 window.addEventListener("load", function () {
   updateAdminUI();
-  // เริ่มโหลดข้อมูลจาก Google Sheets ทันทีโดยไม่ต้องรอ getLocation
   refreshBootstrap();
 
-  // ตรวจพารามิเตอร์ ?mode=play แบบขนาน
+  // ตรวจพารามิเตอร์ ?mode=play และเปิดหน้าจอเริ่มเล่น 3D ทันที!
   try {
     const params = new URLSearchParams(window.location.search || "");
     if (String(params.get("mode") || "").toLowerCase() === "play") {
