@@ -377,11 +377,12 @@ def build_leg_pair(fam, m):
             # ขาอินทรีติดครีบไอพ่นคู่ + กรงเล็บเวหา
             loft(f"LGA_Shin_{s_tag}", [(-0.76, 0.15, 0.19, 0), (-0.42, 0.19, 0.23, 0), (-0.04, 0.16, 0.19, 0)], m["acc_eagle"], root)
             box(f"LGA_Glow_{s_tag}", (0.09, 0.06, 0.30), m["glow_cyan"], root, (0, -0.24, -0.34))
-            # ปีกไอพ่นข้างน่อง
-            wing = [(0, -0.12), (0.34, 0.16), (0.46, 0.02), (0.14, -0.22)]
-            w = poly(f"LGA_Wing_{s_tag}", wing, 0.05, m["silver"], "X", root, (sign * 0.18, 0.24, -0.30), rot=(0, 0, sign * math.radians(-18)))
-            cyl(f"LGA_Jet_{s_tag}", 0.09, 0.06, 0.28, 10, m["gunmetal"], root, (0, 0.28, -0.44), rot=(math.radians(24), 0, 0))
-            cyl(f"LGA_JetGlow_{s_tag}", 0.07, 0.04, 0.05, 10, m["glow_cyan"], root, (0, 0.33, -0.56), rot=(math.radians(24), 0, 0))
+            # ปีกไอพ่นข้างน่อง (ยึดติดเข้ากับน่องด้วยฐานยึดแน่นหนา ไม่มีช่องว่าง)
+            box(f"LGA_WingMount_{s_tag}", (0.14, 0.24, 0.30), m["gunmetal"], root, (sign * 0.15, 0.16, -0.34), bevel_w=0.015)
+            wing = [(-0.08, -0.14), (0.34, 0.16), (0.46, 0.02), (0.14, -0.24), (-0.06, -0.22)]
+            poly(f"LGA_Wing_{s_tag}", wing, 0.05, m["silver"], "X", root, (sign * 0.17, 0.14, -0.30), rot=(0, 0, sign * math.radians(-18)))
+            cyl(f"LGA_Jet_{s_tag}", 0.09, 0.06, 0.28, 10, m["gunmetal"], root, (0, 0.21, -0.44), rot=(math.radians(24), 0, 0))
+            cyl(f"LGA_JetGlow_{s_tag}", 0.07, 0.04, 0.05, 10, m["glow_cyan"], root, (0, 0.26, -0.56), rot=(math.radians(24), 0, 0))
             box(f"LGA_Sole_{s_tag}", (0.34, 0.58, 0.10), m["gunmetal"], root, (0, -0.10, -1.03))
             box(f"LGA_Talon_{s_tag}", (0.28, 0.24, 0.12), m["gold"], root, (0, -0.38, -1.02))
         elif fam == "naga":
@@ -398,11 +399,35 @@ def build_leg_pair(fam, m):
 
 def build_naga_tail(m):
     root = make_empty("PART_legs_naga_TAIL")
+    # ฐานโคนหางยึดลึกเข้าหลังเอว ไม่มีช่องว่าง
+    box("NT_RootMount", (0.34, 0.26, 0.26), m["gunmetal"], root, (0, 0.14, -0.02), bevel_w=0.02)
+    cur_y = 0.22
+    cur_z = -0.04
+    pts = [(cur_y, cur_z)]
+    # ต่อปล้องหางซ้อนเหลื่อมกันพร้อมข้อต่อทรงกลมและครีบหลังมรกต
     for i in range(6):
-        s = 1.0 - i * 0.13
-        seg = box(f"NT_Seg_{i}", (0.28 * s, 0.32 * s, 0.22 * s), m["acc_naga"] if i % 2 == 0 else m["gold"], root,
-                  (0, 0.34 + i * 0.27, -0.08 - i * 0.10 + math.sin(i * 0.7) * 0.08), rot=(math.radians(-18 + i * 8), 0, 0))
-    box("NT_Tip", (0.12, 0.42, 0.06), m["glow_emerald"], root, (0, 2.02, -0.44), rot=(math.radians(24), 0, 0))
+        s = 1.0 - i * 0.11
+        seg_len = 0.34 * s
+        seg_w = 0.28 * s
+        seg_h = 0.24 * s
+        pitch_deg = -16 + i * 7
+        pitch = math.radians(pitch_deg)
+        next_y = cur_y + seg_len * 0.72 * math.cos(pitch)
+        next_z = cur_z + seg_len * 0.72 * math.sin(pitch)
+        mid_y = (cur_y + next_y) * 0.5
+        mid_z = (cur_z + next_z) * 0.5
+        sphere(f"NT_Joint_{i}", seg_h * 0.48, m["gunmetal"], root, (0, cur_y, cur_z))
+        box(f"NT_Seg_{i}", (seg_w, seg_len, seg_h), m["acc_naga"] if i % 2 == 0 else m["gold"], root,
+            (0, mid_y, mid_z), rot=(pitch, 0, 0), bevel_w=0.016)
+        box(f"NT_Spine_{i}", (0.045, seg_len * 0.55, 0.11 * s), m["glow_emerald"] if i % 2 == 0 else m["gold"], root,
+            (0, mid_y, mid_z + seg_h * 0.55), rot=(pitch - 0.35, 0, 0), bevel_w=0.006)
+        cur_y = next_y
+        cur_z = next_z
+        pts.append((cur_y, cur_z))
+    # ปลายหางหอกมรกตเชื่อมติดแน่นกับปล้องสุดท้าย
+    tip_pts = [(-0.08, 0.0), (0.14, 0.16), (0.48, 0.02), (0.14, -0.14)]
+    poly("NT_Tip", tip_pts, 0.06, m["glow_emerald"], "X", root, (0, cur_y - 0.02, cur_z), rot=(math.radians(20), 0, 0))
+    sphere("NT_TipCollar", 0.09, m["gold"], root, (0, cur_y - 0.02, cur_z))
     return root
 
 
