@@ -968,7 +968,8 @@
 
     .title-hero-center {
       text-align: center;
-      margin: 0 auto;
+      margin: -6px auto auto;
+      padding-top: 6px;
       pointer-events: none;
     }
     .title-eyebrow {
@@ -1449,7 +1450,10 @@
             <h1>🗂️ จัดการชุดคำถามและคลังข้อสอบ</h1>
             <p>สำหรับผู้ดูแลระบบเท่านั้น (ตรวจสอบ Token ฝั่งเซิร์ฟเวอร์ทุกครั้ง)</p>
           </div>
-          <button class="btn btn-primary" onclick="openSetModal(null)">➕ เพิ่มชุดคำถาม</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline" onclick="openTitleArena()">← กลับหน้าเกม</button>
+            <button class="btn btn-primary" onclick="openSetModal(null)">➕ เพิ่มชุดคำถาม</button>
+          </div>
         </div>
 
         <div class="card">
@@ -1505,8 +1509,9 @@
         <div class="page-header">
           <div>
             <h1>⚙️ ตั้งค่าเกมเริ่มต้น</h1>
-            <p>กำหนดค่าเริ่มต้นของเวลาต่อข้อและความยาวการแข่งที่บันทึกใน Google Sheets</p>
+            <p>กำหนดค่าเริ่มต้นของเวลาต่อข้อและความยาวการแข่ง</p>
           </div>
+          <button class="btn btn-outline" onclick="openTitleArena()">← กลับหน้าเกม</button>
         </div>
 
         <div class="card" style="max-width:520px;">
@@ -1569,16 +1574,19 @@
           <!-- ป้ายแจ้งเหตุการณ์กลางจอ -->
           <div class="floating-banner" id="floatingBanner">CLASH!</div>
 
-          <!-- หน้าจอเริ่มต้น (เริ่มเล่นได้ทันทีบนฉากโคลอสเซียม 3 มิติ!) -->
+          <!-- หน้าจอเริ่มต้น (เข้าหน้าเกมทันที! รวมทุกเมนูไว้ในแถบบน + กดเริ่มเกม -> ประกอบหุ่น -> ต่อสู้) -->
           <div class="title-overlay" id="titleOverlay">
             <div class="title-top-row">
               <div class="title-quick-btns">
-                <button class="glass-pill-btn" onclick="exitTitleToMenu('howto')">📖 วิธีเล่น</button>
-                <button class="glass-pill-btn" onclick="exitTitleToMenu('history')">📜 ประวัติ</button>
-                <button class="glass-pill-btn" onclick="exitTitleToMenu('dashboard')" id="titleMenuBtn">📊 เมนู/Admin</button>
+                <button class="glass-pill-btn" onclick="openInfoModal('dashboard')">📊 ภาพรวม</button>
+                <button class="glass-pill-btn" onclick="openInfoModal('history')">📜 ประวัติ</button>
+                <button class="glass-pill-btn" onclick="openInfoModal('howto')">📖 วิธีเล่น</button>
               </div>
               <div class="title-quick-btns">
                 <button class="glass-pill-btn" id="titleMuteBtn" onclick="toggleMute()">🔊 เสียง</button>
+                <button class="glass-pill-btn" id="titleAdminManageBtn" style="display:none;border-color:#4ADE80;color:#BBF7D0;" onclick="exitTitleToMenu('manage')">🗂️ จัดการคำถาม</button>
+                <button class="glass-pill-btn" id="titleAdminSettingsBtn" style="display:none;border-color:#93C5FD;color:#DBEAFE;" onclick="exitTitleToMenu('settings')">⚙️ ตั้งค่า</button>
+                <button class="glass-pill-btn" id="titleAdminBtn" onclick="onTitleAdminClick()">🔐 Admin</button>
               </div>
             </div>
 
@@ -1603,8 +1611,7 @@
                   <option value="normal" selected>⚔️ แมตช์ปกติ</option>
                   <option value="long">🛡️ แมตช์ยาว</option>
                 </select>
-                <button class="btn-hero-play" id="heroStartBtn" onclick="quickStartFromTitle(false)">⚔️ เริ่มเล่นเลย!</button>
-                <button class="btn-hero-build" onclick="quickStartFromTitle(true)">🛠️ ประกอบหุ่น</button>
+                <button class="btn-hero-play" id="heroStartBtn" onclick="quickStartFromTitle(true)">⚔️ เริ่มเกม!</button>
               </div>
             </div>
           </div>
@@ -1814,6 +1821,20 @@
       <div class="modal-foot">
         <button class="btn btn-outline" onclick="closeModal('confirmModal')">ยกเลิก</button>
         <button class="btn btn-danger" id="confirmOkBtn">ยืนยันลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal รวมหน้าภาพรวม / ประวัติ / วิธีเล่น บนหน้าจอเกม -->
+  <div class="modal-backdrop" id="infoOverlayModal">
+    <div class="modal" style="max-width:780px;background:#0F203D;color:#F8FAFC;border:2px solid #F5B82E;">
+      <div class="modal-head" style="background:#0B172E;border-bottom:1px solid rgba(255,255,255,0.14);">
+        <h3 id="infoModalTitle" style="color:#FFE082;">📊 ภาพรวมระบบ</h3>
+        <button class="modal-close" onclick="closeModal('infoOverlayModal')">✕</button>
+      </div>
+      <div class="modal-body" id="infoModalBody" style="max-height:70vh;overflow-y:auto;"></div>
+      <div class="modal-foot" style="background:#0B172E;border-top:1px solid rgba(255,255,255,0.14);">
+        <button class="btn btn-gold" onclick="closeModal('infoOverlayModal')">กลับหน้าเกม</button>
       </div>
     </div>
   </div>
@@ -2214,6 +2235,79 @@ function updateAdminUI() {
   const mb = document.getElementById("mobileAdminBadge");
   mb.textContent = appState.playerOnlyMode ? "ผู้เล่น" : (loggedIn ? "Admin" : "ผู้ใช้ทั่วไป");
   mb.className = "badge " + (loggedIn ? "badge-gold" : "badge-off");
+  const taBtn = document.getElementById("titleAdminBtn");
+  const tmBtn = document.getElementById("titleAdminManageBtn");
+  const tsBtn = document.getElementById("titleAdminSettingsBtn");
+  if (taBtn) {
+    taBtn.style.display = appState.playerOnlyMode ? "none" : "inline-flex";
+    taBtn.textContent = loggedIn ? "🔓 ออกจาก Admin" : "🔐 Admin";
+  }
+  if (tmBtn) tmBtn.style.display = loggedIn ? "inline-flex" : "none";
+  if (tsBtn) tsBtn.style.display = loggedIn ? "inline-flex" : "none";
+}
+
+function onTitleAdminClick() {
+  onAuthNavClick();
+}
+
+function openInfoModal(kind) {
+  const titleEl = document.getElementById("infoModalTitle");
+  const bodyEl = document.getElementById("infoModalBody");
+  if (!titleEl || !bodyEl) return;
+
+  if (kind === "dashboard") {
+    titleEl.textContent = "📊 ภาพรวมระบบและสถิติ";
+    const d = appState.bootstrap.dashboard || { totalSets: 0, totalQuestions: 0, totalMatches: 0, subjectStats: [], hardQuestions: [] };
+    const setsHtml = (appState.bootstrap.sets || []).map(function (s) {
+      return '<div style="display:flex;justify-content:space-between;padding:8px 12px;background:rgba(255,255,255,0.06);border-radius:10px;margin-bottom:6px;">' +
+        '<span><strong>' + escHtml(s.name) + '</strong> (' + escHtml(s.subject) + ')</span>' +
+        '<span class="badge badge-ok">' + s.validQuestions + ' ข้อ</span>' +
+      '</div>';
+    }).join("") || '<p style="color:#94A3B8;">ยังไม่มีชุดคำถาม</p>';
+
+    bodyEl.innerHTML =
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;">' +
+        '<div style="background:rgba(59,130,246,0.18);border:1px solid #60A5FA;border-radius:12px;padding:12px;text-align:center;">' +
+          '<div style="font-size:12px;color:#BFDBFE;">ชุดคำถาม</div><div style="font-size:30px;font-weight:800;">' + d.totalSets + '</div>' +
+        '</div>' +
+        '<div style="background:rgba(245,184,46,0.18);border:1px solid #F5B82E;border-radius:12px;padding:12px;text-align:center;">' +
+          '<div style="font-size:12px;color:#FDE68A;">คำถามทั้งหมด</div><div style="font-size:30px;font-weight:800;">' + d.totalQuestions + '</div>' +
+        '</div>' +
+        '<div style="background:rgba(34,197,94,0.18);border:1px solid #4ADE80;border-radius:12px;padding:12px;text-align:center;">' +
+          '<div style="font-size:12px;color:#BBF7D0;">แมตช์ที่แข่งแล้ว</div><div style="font-size:30px;font-weight:800;">' + d.totalMatches + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<h4 style="color:#FFE082;margin-bottom:8px;">คลังชุดคำถามที่พร้อมเล่น</h4>' + setsHtml;
+  } else if (kind === "history") {
+    titleEl.textContent = "📜 ประวัติการแข่งขัน";
+    const list = appState.bootstrap.matches || [];
+    if (list.length === 0) {
+      bodyEl.innerHTML = '<p style="text-align:center;color:#CBD5E1;padding:24px;">ยังไม่มีประวัติการแข่งขัน — กด “เริ่มเกม!” เพื่อเปิดศึกแรกเลย!</p>';
+    } else {
+      bodyEl.innerHTML = '<div class="table-wrap"><table style="color:#F8FAFC;"><thead><tr><th style="background:#162B4E;color:#FFE082;">เวลา</th><th style="background:#162B4E;color:#FFE082;">ชุดคำถาม</th><th style="background:#162B4E;color:#FFE082;">ผู้ชนะ</th><th style="background:#162B4E;color:#FFE082;">P1</th><th style="background:#162B4E;color:#FFE082;">P2</th></tr></thead><tbody>' +
+        list.map(function (m) {
+          return '<tr><td>' + escHtml(m.playedAt) + '</td><td>' + escHtml(m.setNames) + '</td><td>' + escHtml(m.winner) + '</td><td>' + m.p1Correct + '/' + m.p1Wrong + '</td><td>' + m.p2Correct + '/' + m.p2Wrong + '</td></tr>';
+        }).join("") + '</tbody></table></div>';
+    }
+  } else {
+    titleEl.textContent = "📖 วิธีเล่นและการควบคุม";
+    bodyEl.innerHTML =
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">' +
+        '<div style="background:rgba(214,57,57,0.18);border:1px solid #F87171;border-radius:12px;padding:12px;">' +
+          '<strong style="color:#FCA5A5;">🔴 ผู้เล่น 1 (ซ้าย • สีแดง)</strong><br>W = หัว • A = แขนซ้าย • S = ขา • D = แขนขวา<br>Space = พร้อมรบในหน้าประกอบหุ่น' +
+        '</div>' +
+        '<div style="background:rgba(31,111,235,0.18);border:1px solid #60A5FA;border-radius:12px;padding:12px;">' +
+          '<strong style="color:#93C5FD;">🔵 ผู้เล่น 2 (ขวา • สีน้ำเงิน)</strong><br>↑ = หัว • ← = แขนซ้าย • ↓ = ขา • → = แขนขวา<br>Enter = พร้อมรบในหน้าประกอบหุ่น' +
+        '</div>' +
+      '</div>' +
+      '<ol style="padding-left:20px;line-height:1.9;color:#E2E8F0;">' +
+        '<li>เลือกชุดคำถาม เวลา และความยาวแมตช์ที่แถบด้านล่างของหน้าเกม แล้วกด <strong>“⚔️ เริ่มเกม!”</strong></li>' +
+        '<li>หลังกดเริ่มเกม จะเข้าสู่หน้า <strong>ประกอบหุ่นยนต์</strong> ให้ทั้ง 2 ฝ่ายสลับอาวุธ 4 ตระกูลก่อนเข้าต่อสู้</li>' +
+        '<li>กด <strong>Space</strong> (P1) และ <strong>Enter</strong> (P2) เพื่อเริ่มศึกตอบคำถามชิงโจมตีแบบเรียลไทม์!</li>' +
+        '<li>เล่นได้แม้เปิดแป้นพิมพ์ภาษาไทย (ใช้ <code>event.code</code>) หรือคลิก/แตะปุ่มตัวเลือกได้โดยตรง</li>' +
+      '</ol>';
+  }
+  openModal("infoOverlayModal");
 }
 
 function copyShareUrl(inputId, successMsg) {
@@ -3091,8 +3185,7 @@ function rematchSameSets() {
 
 function exitArena() {
   stopGameLoop();
-  document.getElementById("titleOverlay").classList.remove("show");
-  navigate("play");
+  openTitleArena();
 }
 
 function exitTitleToMenu(page) {
@@ -3136,8 +3229,7 @@ function openTitleArena() {
   document.getElementById("battleTopHud").style.display = "none";
   document.getElementById("battleBottomOverlay").classList.remove("show");
   document.getElementById("resultOverlay").classList.remove("show");
-  const mBtn = document.getElementById("titleMenuBtn");
-  if (mBtn) mBtn.style.display = appState.playerOnlyMode ? "none" : "inline-flex";
+  updateAdminUI();
   document.getElementById("titleTimeSelect").value = appState.bootstrap.settings.timePerQuestion || "20";
   document.getElementById("titleLengthSelect").value = appState.bootstrap.settings.matchLength || "normal";
   renderTitleSetChips();
@@ -5226,23 +5318,25 @@ function applyInitialMode(isPlayerOnly) {
 }
 
 window.addEventListener("load", function () {
-  updateAdminUI();
-  refreshBootstrap();
-
-  // ตรวจพารามิเตอร์ ?mode=play และเปิดหน้าจอเริ่มเล่น 3D ทันที!
+  // ตรวจ ?mode=play และเปิดหน้าเกม 3D เต็มหน้าจอทันทีทุก URL (รวม Dashboard เข้าไปในหน้าเกมแล้ว!)
   try {
     const params = new URLSearchParams(window.location.search || "");
     if (String(params.get("mode") || "").toLowerCase() === "play") {
-      applyInitialMode(true);
+      appState.playerOnlyMode = true;
     }
   } catch (e) {}
+
+  updateAdminUI();
+  openTitleArena();
+  refreshBootstrap();
 
   if (typeof google !== "undefined" && google.script && google.script.url && google.script.url.getLocation) {
     try {
       google.script.url.getLocation(function (loc) {
         const modeParam = loc && loc.parameter ? String(loc.parameter.mode || "").toLowerCase() : "";
         if (modeParam === "play") {
-          applyInitialMode(true);
+          appState.playerOnlyMode = true;
+          updateAdminUI();
         }
       });
     } catch (e) {}
