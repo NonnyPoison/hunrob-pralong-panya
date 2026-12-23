@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hunrob-github-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "GITHUB_OWNER": "NonnyPoison",
+    "GITHUB_REPO": "hunrob-pralong-panya",
+    "GITHUB_BRANCH": "main",
+    "ALLOWED_ORIGIN": "*"
+  }
+}
