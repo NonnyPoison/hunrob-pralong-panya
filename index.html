@@ -3125,6 +3125,8 @@ let tClockLast = 0;
 let mechRigs = { 1: null, 2: null };
 let spectators = [];
 let banners = [];
+let brazierFlames = [];
+let skyClouds = [];
 let particles = [];
 let shockwaves = [];
 let impactLight = null;
@@ -3149,12 +3151,12 @@ function initThreeArena() {
   }
 
   tScene = new THREE.Scene();
-  tScene.background = new THREE.Color(0x8FD0F4);
-  tScene.fog = new THREE.Fog(0xC8E6F7, 36, 95);
+  tScene.background = new THREE.Color(0x6EB8EC);
+  tScene.fog = new THREE.Fog(0xB8DDF2, 42, 128);
 
-  tCamera = new THREE.PerspectiveCamera(42, w / h, 0.2, 180);
-  tCamera.position.set(0, 4.9, 13.6);
-  tCamera.lookAt(0, 2.2, 0);
+  tCamera = new THREE.PerspectiveCamera(42, w / h, 0.2, 220);
+  tCamera.position.set(0, 3.3, 11.8);
+  tCamera.lookAt(0, 1.85, 0);
 
   tRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   currentDpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3164,7 +3166,7 @@ function initThreeArena() {
   tRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
   tRenderer.outputEncoding = THREE.sRGBEncoding;
   tRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-  tRenderer.toneMappingExposure = 1.04;
+  tRenderer.toneMappingExposure = 0.90;
 
   wrap.innerHTML = "";
   wrap.appendChild(tRenderer.domElement);
@@ -3179,32 +3181,27 @@ function initThreeArena() {
     if (appState.page === "arena") startGameLoop();
   });
 
-  // Lookdev: แสงกลางวัน 3 จุด + Hemisphere + Rim light ขับเส้นเงาเกราะหุ่นให้คมชัด
-  const hemi = new THREE.HemisphereLight(0xE6F4FF, 0xCFAF82, 0.88);
+  // Lookdev: แสงกลางวันสมดุลไม่ล้นขาว ขับสีเกราะหุ่นและพื้นทรายโคลอสเซียมให้มีมิติชัดเจน
+  const hemi = new THREE.HemisphereLight(0xC9E6FF, 0x9C7A4E, 0.72);
   tScene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xFFF3D6, 1.48);
-  sun.position.set(11, 21, 14);
+  const sun = new THREE.DirectionalLight(0xFFE9BF, 1.38);
+  sun.position.set(14, 22, 13);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.0004;
   sun.shadow.camera.near = 2;
-  sun.shadow.camera.far = 58;
-  sun.shadow.camera.left = -16;
-  sun.shadow.camera.right = 16;
-  sun.shadow.camera.top = 15;
-  sun.shadow.camera.bottom = -10;
+  sun.shadow.camera.far = 62;
+  sun.shadow.camera.left = -18;
+  sun.shadow.camera.right = 18;
+  sun.shadow.camera.top = 16;
+  sun.shadow.camera.bottom = -12;
   tScene.add(sun);
 
-  // Rim light เย็นจากด้านหลังช่วยแยกซิลูเอตหุ่นออกจากกำแพงโคลอสเซียม
-  const rim = new THREE.DirectionalLight(0x9EDBFF, 0.72);
-  rim.position.set(-10, 12, -15);
+  // Rim light ฟ้าเย็นจากด้านหลังเพื่อตัดขอบซิลูเอตหุ่นให้คมชัด
+  const rim = new THREE.DirectionalLight(0x88CCFF, 0.65);
+  rim.position.set(-12, 12, -16);
   tScene.add(rim);
-
-  // Bounce light อุ่นจากพื้นทราย
-  const bounce = new THREE.DirectionalLight(0xFFE0B2, 0.32);
-  bounce.position.set(0, -6, 10);
-  tScene.add(bounce);
 
   impactLight = new THREE.PointLight(0xFFE082, 0, 14);
   impactLight.position.set(0, 2.5, 1);
@@ -3235,20 +3232,28 @@ function safeResizeThree() {
 // สร้างพื้นผิว Canvas แบบ Procedural (พื้นทราย / หินโคลอสเซียม / เกราะเหล็กซาตินมีรอยเส้น Panel)
 function makeSandTexture_() {
   const c = document.createElement("canvas");
-  c.width = 256; c.height = 256;
+  c.width = 512; c.height = 512;
   const g = c.getContext("2d");
-  g.fillStyle = "#DEC295";
-  g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 4200; i++) {
-    const x = Math.random() * 256;
-    const y = Math.random() * 256;
+  // โทนทรายโคลอสเซียมอบอุ่นไม่ซีดขาว
+  g.fillStyle = "#C9A16B";
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 12000; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
     const v = Math.random();
-    g.fillStyle = v > 0.5 ? "rgba(255,246,220,0.22)" : "rgba(155,122,74,0.18)";
-    g.fillRect(x, y, 2, 2);
+    g.fillStyle = v > 0.55 ? "rgba(244,218,172,0.22)" : "rgba(120,86,44,0.20)";
+    g.fillRect(x, y, 2 + (v > 0.85 ? 2 : 0), 2);
+  }
+  // รอยลากพื้นสนามประลองและแผ่นหินจาง ๆ
+  g.strokeStyle = "rgba(110,78,42,0.16)";
+  g.lineWidth = 3;
+  for (let y = 64; y < 512; y += 128) {
+    g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(6, 6);
+  tex.repeat.set(5, 5);
+  tex.encoding = THREE.sRGBEncoding;
   return tex;
 }
 
@@ -3256,9 +3261,9 @@ function makeStoneTexture_() {
   const c = document.createElement("canvas");
   c.width = 256; c.height = 256;
   const g = c.getContext("2d");
-  g.fillStyle = "#E8DEC9";
+  g.fillStyle = "#D4BD98";
   g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = "rgba(130,112,86,0.28)";
+  g.strokeStyle = "rgba(96,74,48,0.34)";
   g.lineWidth = 2;
   for (let row = 0; row < 8; row++) {
     const y = row * 32;
@@ -3269,13 +3274,14 @@ function makeStoneTexture_() {
       g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke();
     }
   }
-  for (let i = 0; i < 1800; i++) {
-    g.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(95,78,56,0.10)";
+  for (let i = 0; i < 2400; i++) {
+    g.fillStyle = Math.random() > 0.5 ? "rgba(255,245,222,0.12)" : "rgba(82,62,38,0.13)";
     g.fillRect(Math.random() * 256, Math.random() * 256, 3, 2);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(2, 2);
+  tex.encoding = THREE.sRGBEncoding;
   return tex;
 }
 
@@ -3328,120 +3334,271 @@ function makeArchWallSegment_(w, h, d, mat) {
 function buildColosseumArena() {
   spectators = [];
   banners = [];
+  brazierFlames = [];
+  skyClouds = [];
 
   const sandTex = makeSandTexture_();
   const stoneTex = makeStoneTexture_();
 
-  // พื้นทรายโคลอสเซียม (ระดับ y = 0 พอดีสำหรับเท้าหุ่น)
+  const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0xDFC7A0, roughness: 0.86, metalness: 0.04 });
+  const pillarMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0xC9AF85, roughness: 0.82, metalness: 0.05 });
+  const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x8F7858, roughness: 0.88, metalness: 0.05 });
+  const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xD4A12E, roughness: 0.32, metalness: 0.72 });
+  const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x4E3E2E, roughness: 0.45, metalness: 0.68 });
+
+  // ท้องฟ้า Gradient กลางวันสดใส
+  const skyGeo = new THREE.SphereGeometry(120, 28, 18);
+  const skyMat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: {
+      topColor: { value: new THREE.Color(0x2874C8) },
+      midColor: { value: new THREE.Color(0x78C2F0) },
+      botColor: { value: new THREE.Color(0xE8F2F8) }
+    },
+    vertexShader: "varying vec3 vWP; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vWP = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }",
+    fragmentShader: "uniform vec3 topColor, midColor, botColor; varying vec3 vWP; void main(){ float h = normalize(vWP).y; vec3 col = mix(botColor, midColor, smoothstep(-0.08, 0.25, h)); col = mix(col, topColor, smoothstep(0.25, 0.85, h)); gl_FragColor = vec4(col, 1.0); }"
+  });
+  tScene.add(new THREE.Mesh(skyGeo, skyMat));
+
+  // พื้นดินหญ้ารอบนอกโคลอสเซียม (อยู่ต่ำกว่าระดับสนาม y = -0.35)
+  const outerGround = new THREE.Mesh(
+    new THREE.RingGeometry(18.5, 118, 48),
+    new THREE.MeshStandardMaterial({ color: 0x6B8F4E, roughness: 0.96, side: THREE.DoubleSide })
+  );
+  outerGround.rotation.x = -Math.PI / 2;
+  outerGround.position.y = -0.35;
+  tScene.add(outerGround);
+
+  // ภูเขารอบนอกมองลอดผ่านซุ้มโค้ง (Background Depth & Environmental Storytelling!)
+  const hillMatFar = new THREE.MeshStandardMaterial({ color: 0x6B8AA8, roughness: 0.95 });
+  const hillMatNear = new THREE.MeshStandardMaterial({ color: 0x5B7F48, roughness: 0.94 });
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2;
+    const dist = 48 + (i % 3) * 14;
+    const rad = 11 + (i % 4) * 4.5;
+    const hgt = 11 + (i % 3) * 7.5;
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(rad, hgt, 7), i % 2 === 0 ? hillMatFar : hillMatNear);
+    hill.position.set(Math.cos(a) * dist, hgt * 0.42 - 1.5, Math.sin(a) * dist);
+    hill.rotation.y = i * 1.1;
+    tScene.add(hill);
+  }
+
+  // ต้นสนไซเปรสสไตล์โรมันนอกกำแพงสนาม
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5B4029, roughness: 0.9 });
+  const foliageMat = new THREE.MeshStandardMaterial({ color: 0x2F5E34, roughness: 0.88 });
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2 + 0.14;
+    if (Math.sin(a) > 0.65) continue;
+    const r = 24.5 + (i % 2) * 3.5;
+    const tree = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 2.2, 7), trunkMat);
+    tr.position.y = 1.1;
+    const lf = new THREE.Mesh(new THREE.ConeGeometry(1.15, 6.2 + (i % 3) * 1.4, 8), foliageMat);
+    lf.position.y = 4.6 + (i % 3) * 0.6;
+    tree.add(tr); tree.add(lf);
+    tree.position.set(Math.cos(a) * r, -0.35, Math.sin(a) * r);
+    tScene.add(tree);
+  }
+
+  // ก้อนเมฆลอยบนฟ้า
+  const cloudMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.86 });
+  for (let i = 0; i < 10; i++) {
+    const cg = new THREE.Group();
+    const a = (i / 10) * Math.PI * 2;
+    for (let k = 0; k < 3; k++) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(2.6 + (k === 1 ? 1.4 : 0), 10, 8), cloudMat);
+      puff.scale.set(1.5, 0.55, 0.9);
+      puff.position.set((k - 1) * 2.8, k === 1 ? 0.8 : 0, 0);
+      cg.add(puff);
+    }
+    cg.position.set(Math.cos(a) * 58, 22 + (i % 3) * 5, Math.sin(a) * 58);
+    cg.lookAt(0, 22, 0);
+    tScene.add(cg);
+    skyClouds.push({ mesh: cg, angle: a, rad: 58, y: cg.position.y, speed: 0.012 + (i % 3) * 0.005 });
+  }
+
+  // พื้นทรายสนามประลอง (ด้านบนสุดอยู่ที่ y = 0.000 พอดี! เท้าหุ่นไม่จม ไม่ลอย!)
   const floorMat = new THREE.MeshStandardMaterial({ map: sandTex, roughness: 0.94, metalness: 0.02 });
-  const floor = new THREE.Mesh(new THREE.CylinderGeometry(14.6, 14.8, 0.8, 56), floorMat);
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(14.5, 14.8, 0.8, 56), floorMat);
   floor.position.y = -0.4;
   floor.receiveShadow = true;
   tScene.add(floor);
 
-  const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0xEDE3CF, roughness: 0.86, metalness: 0.04 });
-  const pillarMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0xD8C7AB, roughness: 0.82, metalness: 0.05 });
-  const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0xB39F82, roughness: 0.88, metalness: 0.04 });
-  const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xD9A938, roughness: 0.34, metalness: 0.72 });
-
-  // ขอบหินอ่อนล้อมพื้นประลอง
-  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(14.6, 0.36, 10, 64), pillarMat);
+  // ขอบหินแกะสลักล้อมพื้นประลอง
+  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(14.5, 0.34, 10, 64), pillarMat);
   rimRing.rotation.x = Math.PI / 2;
-  rimRing.position.y = 0.06;
+  rimRing.position.y = 0.08;
   rimRing.receiveShadow = true;
   tScene.add(rimRing);
 
-  // ลายวงกลมสนามประลองและเส้นแบ่งแดน
-  const lineMat = new THREE.MeshStandardMaterial({ color: 0xFAF1DC, roughness: 0.85, side: THREE.DoubleSide });
-  const outerRing = new THREE.Mesh(new THREE.RingGeometry(6.8, 7.18, 56), lineMat);
-  outerRing.rotation.x = -Math.PI / 2;
-  outerRing.position.y = 0.015;
+  // แผ่นหินลวดลายประลองตรงกลางสนาม (ยกระดับเพียง 0.012 ม. เหนือทราย)
+  const lineMat = new THREE.MeshStandardMaterial({ color: 0xF5E9CE, roughness: 0.86, side: THREE.DoubleSide });
+  const outerRing = new THREE.Mesh(new THREE.RingGeometry(6.8, 7.22, 56), lineMat);
+  outerRing.rotation.x = -Math.PI / 2; outerRing.position.y = 0.014;
   tScene.add(outerRing);
 
-  const innerRing = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.28, 36), lineMat);
-  innerRing.rotation.x = -Math.PI / 2;
-  innerRing.position.y = 0.015;
-  tScene.add(innerRing);
+  const midRing = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.72, 40), goldTrimMat);
+  midRing.rotation.x = -Math.PI / 2; midRing.position.y = 0.016;
+  tScene.add(midRing);
 
-  const centerLine = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 14.0), lineMat);
-  centerLine.rotation.x = -Math.PI / 2;
-  centerLine.position.y = 0.018;
+  const centerDot = new THREE.Mesh(new THREE.CircleGeometry(0.65, 24), darkStoneMat);
+  centerDot.rotation.x = -Math.PI / 2; centerDot.position.y = 0.013;
+  tScene.add(centerDot);
+
+  const centerLine = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 14.2), lineMat);
+  centerLine.rotation.x = -Math.PI / 2; centerLine.position.y = 0.015;
   tScene.add(centerLine);
 
-  // วงกลมประจำทีมซ้าย (แดง) / ขวา (น้ำเงิน)
+  // วงกลมประจำทีมซ้าย (แดง P1) / ขวา (น้ำเงิน P2)
   const redZone = new THREE.Mesh(
-    new THREE.RingGeometry(1.65, 2.02, 36),
-    new THREE.MeshStandardMaterial({ color: 0xC93030, roughness: 0.65, side: THREE.DoubleSide })
+    new THREE.RingGeometry(1.55, 1.98, 36),
+    new THREE.MeshStandardMaterial({ color: 0xC93030, roughness: 0.62, side: THREE.DoubleSide })
   );
-  redZone.rotation.x = -Math.PI / 2;
-  redZone.position.set(-3.1, 0.018, 0);
+  redZone.rotation.x = -Math.PI / 2; redZone.position.set(-3.1, 0.018, 0);
   tScene.add(redZone);
+  const redInner = new THREE.Mesh(
+    new THREE.CircleGeometry(1.55, 36),
+    new THREE.MeshStandardMaterial({ color: 0xB8915C, roughness: 0.90, side: THREE.DoubleSide })
+  );
+  redInner.rotation.x = -Math.PI / 2; redInner.position.set(-3.1, 0.012, 0);
+  tScene.add(redInner);
 
   const blueZone = new THREE.Mesh(
-    new THREE.RingGeometry(1.65, 2.02, 36),
-    new THREE.MeshStandardMaterial({ color: 0x2563B8, roughness: 0.65, side: THREE.DoubleSide })
+    new THREE.RingGeometry(1.55, 1.98, 36),
+    new THREE.MeshStandardMaterial({ color: 0x2563B8, roughness: 0.62, side: THREE.DoubleSide })
   );
-  blueZone.rotation.x = -Math.PI / 2;
-  blueZone.position.set(3.1, 0.018, 0);
+  blueZone.rotation.x = -Math.PI / 2; blueZone.position.set(3.1, 0.018, 0);
   tScene.add(blueZone);
+  const blueInner = new THREE.Mesh(
+    new THREE.CircleGeometry(1.55, 36),
+    new THREE.MeshStandardMaterial({ color: 0xB8915C, roughness: 0.90, side: THREE.DoubleSide })
+  );
+  blueInner.rotation.x = -Math.PI / 2; blueInner.position.set(3.1, 0.012, 0);
+  tScene.add(blueInner);
 
-  // อัฒจันทร์ขั้นบันได 3 ชั้น
-  for (let tier = 0; tier < 3; tier++) {
-    const rIn = 14.6 + tier * 1.15;
-    const rOut = rIn + 1.25;
-    const h = 0.72 + tier * 0.78;
-    const step = new THREE.Mesh(new THREE.CylinderGeometry(rOut, rIn, h, 48, 1, false), tier % 2 === 0 ? stoneMat : darkStoneMat);
-    step.position.y = h / 2;
-    step.receiveShadow = true;
-    tScene.add(step);
-  }
+  // กระถางคบเพลิง 4 มุมสนาม (มีไฟลุกไหวจริง!)
+  const brazierAngles = [-0.62, -2.52, 0.62, 2.52];
+  brazierAngles.forEach(function (ang, idx) {
+    const bx = Math.cos(ang) * 10.6;
+    const bz = Math.sin(ang) * 10.6;
+    const bg = new THREE.Group();
+    bg.position.set(bx, 0, bz);
 
-  // กำแพงซุ้มโค้งสถาปัตยกรรมจริง (ExtrudeGeometry มีช่องโค้งทะลุ!)
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.64, 1.35, 8), pillarMat);
+    ped.position.y = 0.675; ped.castShadow = true; ped.receiveShadow = true;
+    bg.add(ped);
+
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.38, 0.42, 10), bronzeMat);
+    bowl.position.y = 1.52; bowl.castShadow = true;
+    bg.add(bowl);
+
+    const coal = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.48, 0.14, 10), new THREE.MeshStandardMaterial({
+      color: 0x3A1F12, emissive: 0xFF4500, emissiveIntensity: 0.9
+    }));
+    coal.position.y = 1.72;
+    bg.add(coal);
+
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.15, 8), new THREE.MeshBasicMaterial({
+      color: 0xFFAE2B, transparent: true, opacity: 0.92
+    }));
+    flame.position.y = 2.28;
+    bg.add(flame);
+
+    const innerFlame = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.68, 7), new THREE.MeshBasicMaterial({
+      color: 0xFFF3A1
+    }));
+    innerFlame.position.y = 2.08;
+    bg.add(innerFlame);
+
+    const flLight = new THREE.PointLight(0xFF9A3C, 1.1, 8.5);
+    flLight.position.y = 2.6;
+    bg.add(flLight);
+
+    tScene.add(bg);
+    brazierFlames.push({ flame: flame, inner: innerFlame, light: flLight, phase: idx * 1.4 });
+  });
+
+  // **แก้ไขสำคัญ!** อัฒจันทร์ขั้นบันได 3 ชั้นแบบวงแหวนกลวงด้วย LatheGeometry (ไม่มีฝาปิดทับพื้นสนาม!)
+  const lathePts = [
+    new THREE.Vector2(14.5, 0.0),
+    new THREE.Vector2(14.5, 0.72),
+    new THREE.Vector2(15.65, 0.72),
+    new THREE.Vector2(15.65, 1.50),
+    new THREE.Vector2(16.85, 1.50),
+    new THREE.Vector2(16.85, 2.28),
+    new THREE.Vector2(19.20, 2.28),
+    new THREE.Vector2(19.20, 0.0),
+    new THREE.Vector2(14.5, 0.0)
+  ];
+  const bowlGeo = new THREE.LatheGeometry(lathePts, 56);
+  const bowlMesh = new THREE.Mesh(bowlGeo, stoneMat);
+  bowlMesh.receiveShadow = true;
+  bowlMesh.castShadow = true;
+  tScene.add(bowlMesh);
+
+  // แถบคิ้วหินสีเข้มที่ขอบขั้นอัฒจันทร์แต่ละชั้น
+  [14.5, 15.65, 16.85].forEach(function (rad, idx) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.07, 6, 56), darkStoneMat);
+    band.rotation.x = Math.PI / 2;
+    band.position.y = 0.72 + idx * 0.78;
+    tScene.add(band);
+  });
+
+  // กำแพงซุ้มโค้งสถาปัตยกรรม 2 ชั้น (ExtrudeGeometry มีช่องโค้งทะลุจริง!)
   const archCount = 16;
   const wallRad = 18.6;
-  const segW = (2 * Math.PI * wallRad) / archCount + 0.15;
+  const segW = (2 * Math.PI * wallRad) / archCount + 0.16;
   for (let i = 0; i < archCount; i++) {
     const a = (i / archCount) * Math.PI * 2;
-    if (Math.sin(a) > 0.76) continue; // เปิดช่องหลังกล้องให้แสงและมุมกล้องโล่ง
+    if (Math.sin(a) > 0.74) continue; // เปิดหลังกล้องให้มุมมองโล่ง
 
     const px = Math.cos(a) * wallRad;
     const pz = Math.sin(a) * wallRad;
 
-    const archSeg = makeArchWallSegment_(segW, 6.4, 1.05, stoneMat);
-    archSeg.position.set(px, 2.1, pz);
-    archSeg.lookAt(0, 2.1, 0);
+    const archSeg = makeArchWallSegment_(segW, 6.2, 1.05, stoneMat);
+    archSeg.position.set(px, 2.25, pz);
+    archSeg.lookAt(0, 2.25, 0);
     tScene.add(archSeg);
 
-    // เสาประดับระหว่างซุ้ม + ฐาน + หัวเสา
+    // ชั้นบน: บัวหินและเสาประดับคู่
     const pa = a + Math.PI / archCount;
-    const colX = Math.cos(pa) * (wallRad - 0.55);
-    const colZ = Math.sin(pa) * (wallRad - 0.55);
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 6.6, 12), pillarMat);
-    col.position.set(colX, 5.4, colZ);
+    const colX = Math.cos(pa) * (wallRad - 0.56);
+    const colZ = Math.sin(pa) * (wallRad - 0.56);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.50, 6.5, 12), pillarMat);
+    col.position.set(colX, 5.5, colZ);
     col.castShadow = true;
     tScene.add(col);
 
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.42, 1.18), goldTrimMat);
-    cap.position.set(colX, 8.65, colZ);
-    cap.lookAt(0, 8.65, 0);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.44, 1.22), goldTrimMat);
+    cap.position.set(colX, 8.68, colZ);
+    cap.lookAt(0, 8.68, 0);
     tScene.add(cap);
 
-    // บัวปั้น cornice ด้านบนสุด
-    const cornice = new THREE.Mesh(new THREE.BoxGeometry(segW + 0.25, 0.65, 1.65), pillarMat);
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(segW + 0.25, 0.68, 1.72), darkStoneMat);
     cornice.position.set(px, 8.78, pz);
     cornice.lookAt(0, 8.78, 0);
     tScene.add(cornice);
 
-    // ธงแดง (ซ้าย) / น้ำเงิน (ขวา) พร้อมคานและยอดหอกทอง
+    // กำแพงใบเสมาด้านบนสุดเพิ่มความยิ่งใหญ่ของโคลอสเซียม
+    for (let m = -1; m <= 1; m++) {
+      const mAng = a + m * 0.11;
+      const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.85, 0.9), stoneMat);
+      merlon.position.set(Math.cos(mAng) * wallRad, 9.52, Math.sin(mAng) * wallRad);
+      merlon.lookAt(0, 9.52, 0);
+      tScene.add(merlon);
+    }
+
+    // ธงแดง (ซ้าย) / น้ำเงิน (ขวา) พร้อมแถบทอง
     if (i % 2 === 0) {
       const isLeft = px < 0;
-      const fx = Math.cos(pa) * (wallRad - 1.35);
-      const fz = Math.sin(pa) * (wallRad - 1.35);
+      const fx = Math.cos(pa) * (wallRad - 1.38);
+      const fz = Math.sin(pa) * (wallRad - 1.38);
       const flagGroup = new THREE.Group();
       flagGroup.position.set(fx, 6.2, fz);
       flagGroup.lookAt(0, 6.2, 0);
 
-      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.55, 8), goldTrimMat);
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.58, 8), goldTrimMat);
       bar.rotation.z = Math.PI / 2;
       bar.position.y = 1.62;
       flagGroup.add(bar);
@@ -3451,7 +3608,7 @@ function buildColosseumArena() {
         roughness: 0.72,
         side: THREE.DoubleSide
       });
-      const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 3.25), bMat);
+      const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 3.25), bMat);
       flagGroup.add(cloth);
 
       const stripe = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 3.25), goldTrimMat);
@@ -3463,22 +3620,41 @@ function buildColosseumArena() {
     }
   }
 
-  // ผู้ชมบนอัฒจันทร์ 78 คน ขยับเชียร์
+  // ซุ้มประลองประธานตรงกลางด้านหลัง (Royal Viewing Box)
+  const boxGroup = new THREE.Group();
+  boxGroup.position.set(0, 2.28, -16.8);
+  const dais = new THREE.Mesh(new THREE.BoxGeometry(6.8, 1.15, 2.4), darkStoneMat);
+  dais.position.y = 0.58;
+  boxGroup.add(dais);
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.42, 2.8), goldTrimMat);
+  canopy.position.y = 4.6;
+  boxGroup.add(canopy);
+  [-3.0, 3.0].forEach(function (px) {
+    const bp = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 3.6, 10), pillarMat);
+    bp.position.set(px, 2.8, 0.8);
+    boxGroup.add(bp);
+  });
+  const crest = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), goldTrimMat);
+  crest.position.set(0, 5.4, 0.6);
+  boxGroup.add(crest);
+  tScene.add(boxGroup);
+
+  // ผู้ชมบนอัฒจันทร์ 78 คน ยืนบนขั้นบันไดจริง (ไม่มีอะไรบัง!)
   const crowdColors = [0xD94E4E, 0x3A78B4, 0xE9A94B, 0x2A9D8F, 0xE9C46A, 0xF1F5F9, 0x6D597A];
-  const bodyGeo = new THREE.CylinderGeometry(0.17, 0.21, 0.48, 8);
+  const bodyGeo = new THREE.CylinderGeometry(0.17, 0.21, 0.50, 8);
   const headGeo = new THREE.SphereGeometry(0.15, 8, 8);
-  for (let i = 0; i < 78; i++) {
-    const angle = (i / 78) * Math.PI * 2;
-    if (Math.sin(angle) > 0.70) continue;
+  for (let i = 0; i < 84; i++) {
+    const angle = (i / 84) * Math.PI * 2;
+    if (Math.sin(angle) > 0.68) continue;
     const row = i % 3;
-    const rad = 15.2 + row * 1.15;
-    const baseY = 1.05 + row * 0.78;
+    const rad = 15.05 + row * 1.2;
+    const baseY = 0.72 + row * 0.78;
     const mat = new THREE.MeshStandardMaterial({ color: crowdColors[i % crowdColors.length], roughness: 0.82 });
     const sg = new THREE.Group();
     const bd = new THREE.Mesh(bodyGeo, mat);
-    bd.position.y = 0.24;
-    const hd = new THREE.Mesh(headGeo, new THREE.MeshStandardMaterial({ color: 0xF1C9A5, roughness: 0.78 }));
-    hd.position.y = 0.62;
+    bd.position.y = 0.25;
+    const hd = new THREE.Mesh(headGeo, new THREE.MeshStandardMaterial({ color: 0xEFC6A0, roughness: 0.78 }));
+    hd.position.y = 0.65;
     sg.add(bd); sg.add(hd);
     sg.position.set(Math.cos(angle) * rad, baseY, Math.sin(angle) * rad);
     tScene.add(sg);
@@ -4492,6 +4668,20 @@ function updateSceneAnimation(dt, elapsed) {
     const fl = banners[i];
     fl.mesh.rotation.y = Math.sin(elapsed * 2.2 + fl.phase) * 0.14;
   }
+  // เปลวไฟกระถางคบเพลิง 4 มุมสนาม + ก้อนเมฆลอย
+  for (let i = 0; i < brazierFlames.length; i++) {
+    const br = brazierFlames[i];
+    const flicker = 0.86 + Math.sin(elapsed * 11 + br.phase) * 0.14 + Math.sin(elapsed * 19 + br.phase * 2) * 0.08;
+    br.flame.scale.set(1, flicker, 1);
+    br.inner.scale.set(1, 0.9 + Math.sin(elapsed * 14 + br.phase) * 0.15, 1);
+    br.light.intensity = 1.05 * flicker;
+  }
+  for (let i = 0; i < skyClouds.length; i++) {
+    const cl = skyClouds[i];
+    const a = cl.angle + elapsed * cl.speed;
+    cl.mesh.position.set(Math.cos(a) * cl.rad, cl.y, Math.sin(a) * cl.rad);
+    cl.mesh.lookAt(0, cl.y, 0);
+  }
 
   // แสงกระแทกจางลง
   if (impactLight && impactLight.intensity > 0) {
@@ -4645,10 +4835,10 @@ function updateSceneAnimation(dt, elapsed) {
       sx = (Math.random() - 0.5) * game.cameraShake;
       sy = (Math.random() - 0.5) * game.cameraShake;
     }
-    const targetZ = game.phase === "build" ? 13.0 : 13.8;
-    const targetY = game.phase === "build" ? 4.4 : 5.0;
+    const targetZ = game.phase === "build" ? 11.8 : 12.6;
+    const targetY = game.phase === "build" ? 3.25 : 3.75;
     tCamera.position.set(sx, targetY + sy, targetZ);
-    tCamera.lookAt(0, 2.0, 0);
+    tCamera.lookAt(0, 1.85, 0);
   }
 }
 
