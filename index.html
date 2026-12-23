@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
   <style>
     /* ============================================================
        ระบบธีมสไตล์ราชการไทยสมัยใหม่ สะอาด ทันสมัย อ่านง่าย
@@ -3210,6 +3211,7 @@ function initThreeArena() {
   tScene.add(impactLight);
 
   buildColosseumArena();
+  preloadBlenderMechas_();
 
   if (!resizeBound) {
     resizeBound = true;
@@ -3485,6 +3487,251 @@ function buildColosseumArena() {
 }
 
 let cachedArmorBumpTex = null;
+const loadedGlbTemplates = { 1: null, 2: null };
+let glbPreloadStarted = false;
+
+function preloadBlenderMechas_() {
+  if (glbPreloadStarted) return;
+  glbPreloadStarted = true;
+  if (typeof THREE === "undefined" || typeof THREE.GLTFLoader !== "function") return;
+  const loader = new THREE.GLTFLoader();
+  const map = { 1: "./assets/mecha_red.glb", 2: "./assets/mecha_blue.glb" };
+  [1, 2].forEach(function (pNum) {
+    loader.load(
+      map[pNum],
+      function (gltf) {
+        loadedGlbTemplates[pNum] = gltf;
+        if (tScene && appState.page === "arena") {
+          rebuildMechaMesh(pNum);
+        }
+      },
+      undefined,
+      function () {
+        // หากโหลด GLB ไม่สำเร็จ จะใช้โมเดล Procedural สำรองต่อได้ทันที
+      }
+    );
+  });
+}
+
+// สร้างอาวุธเสริมประจำตระกูล 4 ตระกูล × 4 ชิ้นส่วน สำหรับติดบนตัวหุ่น Blender GLB
+function attachModularWeapons_(pNum, joints) {
+  const b = game.players[pNum].build;
+  const isP1 = pNum === 1;
+  const offWhite = new THREE.MeshStandardMaterial({ color: 0xD8DFE8, roughness: 0.36, metalness: 0.45 });
+  const gunmetal = new THREE.MeshStandardMaterial({ color: 0x2C3645, roughness: 0.38, metalness: 0.78 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xE5B23A, roughness: 0.28, metalness: 0.78 });
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: isP1 ? 0xFFB830 : 0x38E4FF,
+    emissive: isP1 ? 0xFF7B00 : 0x00C8FF,
+    emissiveIntensity: 1.8,
+    roughness: 0.16
+  });
+
+  // หัว
+  const headFam = b.head;
+  const headAcc = new THREE.MeshStandardMaterial({ color: FAMILY_META[headFam].accent, roughness: 0.32, metalness: 0.56 });
+  if (joints.head) {
+    if (headFam === "tiger") {
+      [-0.18, 0.18].forEach(function (ex) {
+        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.26, 4), goldMat);
+        ear.position.set(ex, 0.54, 0.04);
+        ear.rotation.z = ex < 0 ? 0.24 : -0.24;
+        joints.head.add(ear);
+      });
+    } else if (headFam === "elephant") {
+      [-0.16, 0.16].forEach(function (tx) {
+        const tusk = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.50, 8), offWhite);
+        tusk.position.set(tx, 0.10, 0.38);
+        tusk.rotation.x = Math.PI / 2 - 0.36;
+        joints.head.add(tusk);
+      });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), headAcc);
+      dome.position.set(0, 0.52, -0.02);
+      joints.head.add(dome);
+    } else if (headFam === "eagle") {
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.28, 4), goldMat);
+      beak.position.set(0, 0.14, 0.36);
+      beak.rotation.x = Math.PI / 2;
+      joints.head.add(beak);
+      [-0.28, 0.28].forEach(function (wx) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.28), headAcc);
+        fin.position.set(wx, 0.44, -0.08);
+        fin.rotation.z = wx < 0 ? 0.48 : -0.48;
+        joints.head.add(fin);
+      });
+    } else if (headFam === "naga") {
+      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.58, 6), goldMat);
+      crest.position.set(0, 0.70, -0.05);
+      crest.rotation.x = -0.26;
+      joints.head.add(crest);
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.42, 0.08), headAcc);
+      hood.position.set(0, 0.26, -0.22);
+      joints.head.add(hood);
+    }
+  }
+
+  // แขนซ้าย (+X ใน Three.js เพราะ -Y Blender -> +Z Three.js)
+  if (joints.elbowL) {
+    const fam = b.left;
+    const famMat = new THREE.MeshStandardMaterial({ color: FAMILY_META[fam].accent, roughness: 0.32, metalness: 0.58 });
+    const wg = new THREE.Group();
+    wg.position.set(0.18, -0.44, 0.12);
+    joints.elbowL.add(wg);
+    if (fam === "tiger") {
+      [-0.08, 0, 0.08].forEach(function (cx) {
+        const claw = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.62, 5), goldMat);
+        claw.position.set(cx, -0.16, 0.28);
+        claw.rotation.x = Math.PI / 2;
+        wg.add(claw);
+      });
+    } else if (fam === "elephant") {
+      const shield = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, 0.12, 12), offWhite);
+      shield.rotation.z = Math.PI / 2;
+      shield.position.set(0.14, 0.06, 0.10);
+      shield.castShadow = true;
+      wg.add(shield);
+      const boss = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.20, 8), goldMat);
+      boss.rotation.z = -Math.PI / 2;
+      boss.position.set(0.24, 0.06, 0.10);
+      wg.add(boss);
+    } else if (fam === "eagle") {
+      const pod = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.28, 0.50), gunmetal);
+      pod.position.set(0.08, 0.08, 0.18);
+      wg.add(pod);
+      [-0.09, 0.09].forEach(function (mx) {
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.18, 6), coreMat);
+        tip.rotation.x = Math.PI / 2;
+        tip.position.set(0.08 + mx, 0.08, 0.48);
+        wg.add(tip);
+      });
+    } else if (fam === "naga") {
+      const drill = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.96, 8), famMat);
+      drill.rotation.x = Math.PI / 2;
+      drill.position.set(0.04, 0.0, 0.46);
+      drill.castShadow = true;
+      wg.add(drill);
+    }
+  }
+
+  // แขนขวา (-X ใน Three.js)
+  if (joints.elbowR) {
+    const fam = b.right;
+    const famMat = new THREE.MeshStandardMaterial({ color: FAMILY_META[fam].accent, roughness: 0.32, metalness: 0.58 });
+    const wg = new THREE.Group();
+    wg.position.set(-0.14, -0.46, 0.14);
+    joints.elbowR.add(wg);
+    if (fam === "tiger") {
+      const blade1 = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 1.24), offWhite);
+      blade1.position.set(-0.04, 0.0, 0.58);
+      wg.add(blade1);
+      const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.09, 0.88), goldMat);
+      blade2.position.set(0.06, 0.0, 0.44);
+      wg.add(blade2);
+    } else if (fam === "elephant") {
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.28, 8), gunmetal);
+      shaft.rotation.x = Math.PI / 2;
+      shaft.position.set(0, 0.0, 0.54);
+      wg.add(shaft);
+      const hammer = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.52, 0.72), famMat);
+      hammer.position.set(0, 0.0, 1.12);
+      wg.add(hammer);
+    } else if (fam === "eagle") {
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 0.98, 8), gunmetal);
+      barrel.rotation.x = Math.PI / 2;
+      barrel.position.set(0, 0.0, 0.50);
+      wg.add(barrel);
+      const muzzle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.03, 6, 12), coreMat);
+      muzzle.position.set(0, 0.0, 0.98);
+      wg.add(muzzle);
+    } else if (fam === "naga") {
+      const gun = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.94), gunmetal);
+      gun.position.set(0, 0.0, 0.46);
+      wg.add(gun);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), coreMat);
+      gem.position.set(0, 0.0, 1.04);
+      wg.add(gem);
+    }
+  }
+
+  // ส่วนเสริมขา (หางนาคา)
+  let tail = null;
+  if (b.legs === "naga" && joints.pelvis) {
+    const legAcc = new THREE.MeshStandardMaterial({ color: FAMILY_META.naga.accent, roughness: 0.34, metalness: 0.52 });
+    tail = new THREE.Mesh(new THREE.ConeGeometry(0.18, 1.65, 6), legAcc);
+    tail.position.set(0, -0.06, -0.88);
+    tail.rotation.x = -Math.PI / 2.3;
+    joints.pelvis.add(tail);
+  }
+  return tail;
+}
+
+function buildRigFromGlb_(pNum) {
+  const gltf = loadedGlbTemplates[pNum];
+  if (!gltf || !gltf.scene) return null;
+  const isP1 = pNum === 1;
+
+  const wrapper = new THREE.Group();
+  wrapper.position.set(isP1 ? -3.1 : 3.1, 0, 0);
+  wrapper.rotation.y = isP1 ? Math.PI / 2 : -Math.PI / 2;
+
+  const clone = gltf.scene.clone(true);
+  let clonedPrimaryMat = null;
+  let basePrimaryHex = isP1 ? 0xB8323F : 0x285FB0;
+
+  clone.traverse(function (node) {
+    if (node.isMesh) {
+      node.castShadow = true;
+      node.receiveShadow = true;
+      if (node.material && node.material.name === "MAT_Primary") {
+        if (!clonedPrimaryMat) {
+          clonedPrimaryMat = node.material.clone();
+          basePrimaryHex = clonedPrimaryMat.color.getHex();
+        }
+        node.material = clonedPrimaryMat;
+      }
+    }
+  });
+
+  wrapper.add(clone);
+
+  const pelvis = clone.getObjectByName("JOINT_Pelvis");
+  const torso = clone.getObjectByName("JOINT_Torso");
+  const head = clone.getObjectByName("JOINT_Head");
+  const shL = clone.getObjectByName("JOINT_Shoulder_L");
+  const elL = clone.getObjectByName("JOINT_Elbow_L");
+  const shR = clone.getObjectByName("JOINT_Shoulder_R");
+  const elR = clone.getObjectByName("JOINT_Elbow_R");
+  const hipL = clone.getObjectByName("JOINT_Hip_L");
+  const kneeL = clone.getObjectByName("JOINT_Knee_L");
+  const ankleL = clone.getObjectByName("JOINT_Ankle_L");
+  const hipR = clone.getObjectByName("JOINT_Hip_R");
+  const kneeR = clone.getObjectByName("JOINT_Knee_R");
+  const ankleR = clone.getObjectByName("JOINT_Ankle_R");
+
+  if (!pelvis || !torso || !head || !shL || !elL || !shR || !elR || !hipL || !kneeL || !hipR || !kneeR) {
+    return null;
+  }
+
+  const tail = attachModularWeapons_(pNum, { pelvis: pelvis, head: head, elbowL: elL, elbowR: elR });
+  tScene.add(wrapper);
+
+  return {
+    root: wrapper,
+    pelvis: pelvis,
+    torso: torso,
+    head: head,
+    leftArm: { shoulder: shL, elbow: elL },
+    rightArm: { shoulder: shR, elbow: elR },
+    leftLeg: { hip: hipL, knee: kneeL, ankle: ankleL },
+    rightLeg: { hip: hipR, knee: kneeR, ankle: ankleR },
+    tail: tail,
+    primaryMat: clonedPrimaryMat || { color: { setHex: function () {} } },
+    baseColor: basePrimaryHex,
+    basePelvisY: pelvis.position.y,
+    baseX: isP1 ? -3.1 : 3.1,
+    isGlb: true
+  };
+}
 
 // สร้างรูปทรงเกราะมีสันเหลี่ยม (Beveled ExtrudeGeometry) เพื่อให้หุ่นดูเหมือนปั้น 3D จริงตามแบบ
 function makeBevelBox_(w, h, d, bevel, mat) {
@@ -3516,6 +3763,15 @@ function rebuildMechaMesh(pNum) {
   if (!tScene) return;
   if (mechRigs[pNum] && mechRigs[pNum].root) {
     tScene.remove(mechRigs[pNum].root);
+  }
+
+  // ใช้โมเดล Blender 5.3 (.glb) ที่สร้างตรงตาม Character Design Sheet เป็นหลัก
+  if (loadedGlbTemplates[pNum]) {
+    const glbRig = buildRigFromGlb_(pNum);
+    if (glbRig) {
+      mechRigs[pNum] = glbRig;
+      return;
+    }
   }
 
   if (!cachedArmorBumpTex) cachedArmorBumpTex = makeArmorBumpTexture_();
@@ -4211,7 +4467,7 @@ function updateGameLogic(dt) {
 }
 
 function resetRigPose(rig) {
-  rig.pelvis.position.set(0, 1.96, 0);
+  rig.pelvis.position.set(0, rig.basePelvisY || 1.96, 0);
   rig.pelvis.rotation.set(0, 0, 0);
   rig.torso.rotation.set(0, 0, 0);
   rig.head.rotation.set(0, 0, 0);
@@ -4284,11 +4540,11 @@ function updateSceneAnimation(dt, elapsed) {
         p.koProgress = Math.min(1, p.koProgress + dt * 1.4);
         rig.root.position.x = rig.baseX - dir * p.koProgress * 0.9;
         rig.root.rotation.z = dir * p.koProgress * (Math.PI / 2.15);
-        rig.pelvis.position.y = 1.96 - p.koProgress * 0.78;
+        rig.pelvis.position.y = (rig.basePelvisY || 1.96) - p.koProgress * 0.78;
       } else {
         // ท่าฉลองชัยชูแขน
         rig.root.rotation.z = 0;
-        rig.pelvis.position.y = 1.96 + Math.abs(Math.sin(elapsed * 5.2)) * 0.28;
+        rig.pelvis.position.y = (rig.basePelvisY || 1.96) + Math.abs(Math.sin(elapsed * 5.2)) * 0.28;
         rig.leftArm.shoulder.rotation.x = -2.3 + Math.sin(elapsed * 6) * 0.2;
         rig.rightArm.shoulder.rotation.x = -2.3 - Math.sin(elapsed * 6) * 0.2;
       }
@@ -4307,7 +4563,7 @@ function updateSceneAnimation(dt, elapsed) {
 
       const rush = a.isClashPose ? 1.85 : 2.15 * Math.sin(Math.min(1, frac * 1.15) * Math.PI * 0.65);
       rig.root.position.x = rig.baseX + dir * rush;
-      rig.pelvis.position.y = 1.96 + Math.max(0, Math.sin(frac * Math.PI) * 0.32);
+      rig.pelvis.position.y = (rig.basePelvisY || 1.96) + Math.max(0, Math.sin(frac * Math.PI) * 0.32);
 
       if (a.slot === "head") {
         rig.torso.rotation.x = swing * 0.55;
@@ -4335,7 +4591,7 @@ function updateSceneAnimation(dt, elapsed) {
     } else {
       // ท่ายืนพร้อมรบ / เดินปะทะเบา ๆ ช่วงรอคำตอบ
       rig.root.position.x = rig.baseX + dir * idleOffset;
-      rig.pelvis.position.y = 1.96 + Math.sin(elapsed * 4.2 + pNum) * 0.08;
+      rig.pelvis.position.y = (rig.basePelvisY || 1.96) + Math.sin(elapsed * 4.2 + pNum) * 0.08;
       rig.leftLeg.hip.rotation.x = Math.sin(elapsed * 4.2 + pNum) * 0.14;
       rig.rightLeg.hip.rotation.x = -Math.sin(elapsed * 4.2 + pNum) * 0.14;
       if (idleLock) {
