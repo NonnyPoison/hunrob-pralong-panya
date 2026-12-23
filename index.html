@@ -4148,7 +4148,7 @@ function preloadBlenderMechas_() {
     );
   });
   loader.load(
-    "./assets/modular_parts.glb",
+    "./assets/modular_parts.glb?v=2",
     function (gltf) {
       loadedGlbTemplates.parts = gltf;
       if (tScene && appState.page === "arena") {
