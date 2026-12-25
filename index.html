@@ -1181,363 +1181,11 @@
     }
   </style>
 </head>
-<body>
-
-  <!-- แถบด้านบนสำหรับมือถือ -->
-  <div class="mobile-topbar">
-    <button class="menu-toggle" onclick="toggleSidebar(true)">☰ เมนู</button>
-    <strong>หุ่นรบประลองปัญญา</strong>
-    <span id="mobileAdminBadge" class="badge badge-off">ผู้ใช้ทั่วไป</span>
-  </div>
-  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
-
+<body class="game-fullscreen">
   <div class="app-shell">
-    <!-- Sidebar ด้านซ้าย -->
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <div class="brand-emblem">ห</div>
-        <div>
-          <div class="brand-title">หุ่นรบประลองปัญญา</div>
-          <div class="brand-sub">ระบบเกมการศึกษา 3 มิติ</div>
-        </div>
-      </div>
-
-      <nav class="nav-list">
-        <div class="nav-label">เมนูหลัก</div>
-        <button class="nav-btn active" data-page="dashboard" onclick="navigate('dashboard')">
-          <span class="ico">📊</span><span>Dashboard</span>
-        </button>
-        <button class="nav-btn" data-page="play" onclick="navigate('play')">
-          <span class="ico">⚔️</span><span>เล่นเกม</span>
-        </button>
-        <button class="nav-btn" data-page="history" onclick="navigate('history')">
-          <span class="ico">📜</span><span>ประวัติการแข่ง</span>
-        </button>
-        <button class="nav-btn" data-page="howto" onclick="navigate('howto')">
-          <span class="ico">📖</span><span>วิธีเล่น</span>
-        </button>
-
-        <div class="nav-sep admin-section-nav"></div>
-        <div class="nav-label admin-section-nav">ผู้ดูแลระบบ (Admin)</div>
-        <button class="nav-btn admin-only-nav" data-page="manage" onclick="navigate('manage')" style="display:none;">
-          <span class="ico">🗂️</span><span>จัดการคำถาม</span>
-        </button>
-        <button class="nav-btn admin-only-nav" data-page="settings" onclick="navigate('settings')" style="display:none;">
-          <span class="ico">⚙️</span><span>ตั้งค่าเกม</span>
-        </button>
-        <button class="nav-btn" id="authNavBtn" onclick="onAuthNavClick()">
-          <span class="ico">🔐</span><span id="authNavText">เข้าสู่ระบบ Admin</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div><span class="status-dot" id="adminStatusDot"></span><span id="adminStatusText">สถานะ: ผู้ใช้ทั่วไป</span></div>
-        <div style="margin-top:4px;opacity:0.75;">Three.js 3D • 2 ผู้เล่นเครื่องเดียว</div>
-      </div>
-    </aside>
-
-    <!-- พื้นที่เนื้อหาหลัก -->
     <main class="main-content">
-
-      <!-- ==================== 1. DASHBOARD ==================== -->
-      <section class="page-section active" id="page-dashboard">
-        <div class="page-header">
-          <div>
-            <h1>📊 แดชบอร์ดภาพรวมระบบ</h1>
-            <p>สรุปข้อมูลชุดคำถาม สถิติการแข่งขัน และหัวข้อที่นักเรียนตอบผิดบ่อย</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-outline" onclick="refreshBootstrap()">🔄 รีเฟรชข้อมูล</button>
-            <button class="btn btn-gold" onclick="navigate('play')">⚔️ เข้าสู่สนามประลอง</button>
-          </div>
-        </div>
-
-        <div class="grid-stats">
-          <div class="stat-card">
-            <div class="stat-label">จำนวนชุดคำถาม</div>
-            <div class="stat-value" id="statTotalSets">0</div>
-          </div>
-          <div class="stat-card gold">
-            <div class="stat-label">จำนวนคำถามทั้งหมด</div>
-            <div class="stat-value" id="statTotalQuestions">0</div>
-          </div>
-          <div class="stat-card green">
-            <div class="stat-label">จำนวนแมตช์ที่แข่งแล้ว</div>
-            <div class="stat-value" id="statTotalMatches">0</div>
-          </div>
-        </div>
-
-        <div class="card" id="adminLinksCard" style="display:none;border-left:4px solid var(--gold);">
-          <div class="card-title">🔗 ลิงก์เข้าใช้งาน (แยกฝั่งผู้เล่นและระบบ Admin)</div>
-          <div style="margin-bottom:10px;">
-            <strong style="font-size:14px;color:var(--navy);">ลิงก์สำหรับผู้เล่น (ซ่อนปุ่มเข้าสู่ระบบ Admin และเปิดหน้าเล่นเกมทันที)</strong>
-            <div class="link-share-row">
-              <input class="input" id="sharePlayUrl" readonly value="">
-              <button class="btn btn-gold btn-sm" onclick="copyShareUrl('sharePlayUrl', 'คัดลอกลิงก์สำหรับผู้เล่นแล้ว')">📋 คัดลอกลิงก์เล่นเกม</button>
-            </div>
-          </div>
-          <div>
-            <strong style="font-size:14px;color:var(--navy);">ลิงก์สำหรับผู้ดูแลระบบ (Admin)</strong>
-            <div class="link-share-row">
-              <input class="input" id="shareAdminUrl" readonly value="">
-              <button class="btn btn-outline btn-sm" onclick="copyShareUrl('shareAdminUrl', 'คัดลอกลิงก์ Admin แล้ว')">📋 คัดลอกลิงก์ Admin</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-row" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
-          <div class="card">
-            <div class="card-title">📈 สัดส่วนการตอบถูกแยกตามวิชา</div>
-            <div id="subjectStatsBox"><p style="color:var(--muted);">ยังไม่มีข้อมูลการแข่งขัน</p></div>
-          </div>
-          <div class="card">
-            <div class="card-title">⚠️ ข้อที่นักเรียนตอบผิดบ่อย</div>
-            <div class="table-wrap">
-              <table style="min-width:300px;">
-                <thead>
-                  <tr><th>คำถาม</th><th>วิชา</th><th>ตอบผิด</th></tr>
-                </thead>
-                <tbody id="hardQuestionsBody">
-                  <tr><td colspan="3" style="text-align:center;color:var(--muted);">ยังไม่มีสถิติข้อที่ตอบผิด</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== 2. เล่นเกม (เลือกชุดคำถาม) ==================== -->
-      <section class="page-section" id="page-play">
-        <div class="page-header">
-          <div>
-            <h1>⚔️ เลือกชุดคำถามก่อนประลอง</h1>
-            <p>สามารถเลือกได้หลายชุดพร้อมกัน จากนั้นเข้าสู่หน้าประกอบหุ่น 3 มิติ และเริ่มแข่ง 2 คนบนเครื่องเดียว</p>
-          </div>
-          <button class="btn btn-outline" onclick="toggleSelectAllSets()">เลือกทั้งหมด / ล้าง</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title">1. ชุดคำถามที่เปิดใช้งาน</div>
-          <div class="set-select-grid" id="playSetGrid">
-            <p style="color:var(--muted);">กำลังโหลดชุดคำถาม...</p>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">2. ตั้งค่าการแข่งขันรอบนี้</div>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="gameTimeSelect">เวลาต่อข้อ</label>
-              <select class="select" id="gameTimeSelect">
-                <option value="10">10 วินาที</option>
-                <option value="20" selected>20 วินาที</option>
-                <option value="30">30 วินาที</option>
-                <option value="0">ไม่จำกัดเวลา</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="gameLengthSelect">ความยาวการแข่ง (ตัวคูณพลังชีวิต)</label>
-              <select class="select" id="gameLengthSelect">
-                <option value="short">สั้น (HP × 0.70)</option>
-                <option value="normal" selected>ปกติ (HP × 1.00)</option>
-                <option value="long">ยาว (HP × 1.45)</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center;flex-wrap:wrap;">
-            <span style="font-size:13px;color:var(--muted);">แนะนำ: คลิกพื้นที่สนามเพื่อโฟกัสคีย์บอร์ด (เล่นได้แม้เปิดแป้นภาษาไทย)</span>
-            <button class="btn btn-gold" style="padding:11px 24px;font-size:17px;" onclick="startPrepareMatch()">🚀 เข้าสู่หน้าประกอบหุ่น</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== 3. ประวัติการแข่ง ==================== -->
-      <section class="page-section" id="page-history">
-        <div class="page-header">
-          <div>
-            <h1>📜 ประวัติการแข่งขัน</h1>
-            <p>ค้นหาและกรองผลการแข่งขันย้อนหลังทั้งหมด</p>
-          </div>
-          <button class="btn btn-outline" onclick="refreshBootstrap()">🔄 โหลดล่าสุด</button>
-        </div>
-
-        <div class="card">
-          <div class="form-row">
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="histSearch">ค้นหา (ชื่อชุด / ผู้ชนะ / หุ่น)</label>
-              <input class="input" id="histSearch" placeholder="พิมพ์คำค้นหา..." oninput="renderHistoryTable()">
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="histSubject">กรองตามวิชา</label>
-              <select class="select" id="histSubject" onchange="renderHistoryTable()">
-                <option value="">ทุกวิชา</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>วันที่-เวลา</th>
-                  <th>ชุดคำถาม</th>
-                  <th>ผู้ชนะ</th>
-                  <th>ผู้เล่น 1 (ถูก/ผิด)</th>
-                  <th>ผู้เล่น 2 (ถูก/ผิด)</th>
-                  <th>เวลา (วินาที)</th>
-                </tr>
-              </thead>
-              <tbody id="historyTableBody">
-                <tr><td colspan="6" style="text-align:center;color:var(--muted);">ยังไม่มีประวัติการแข่งขัน</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== 4. วิธีเล่น ==================== -->
-      <section class="page-section" id="page-howto">
-        <div class="page-header">
-          <div>
-            <h1>📖 วิธีเล่นและคู่มือการควบคุม</h1>
-            <p>กติกา ปุ่มกดทั้ง 2 ผู้เล่น และข้อมูล 4 ตระกูลหุ่นรบ</p>
-          </div>
-        </div>
-
-        <div class="form-row" style="grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));">
-          <div class="card" style="border-top:4px solid var(--p1);">
-            <div class="card-title" style="color:var(--p1);">ผู้เล่น 1 (ฝั่งซ้าย • สีแดง)</div>
-            <ul style="padding-left:20px;line-height:1.9;">
-              <li><strong>W</strong> = หัว (ตัวเลือกแถวบน)</li>
-              <li><strong>A</strong> = แขนซ้าย (แถวล่างซ้าย)</li>
-              <li><strong>S</strong> = ขา (แถวล่างกลาง)</li>
-              <li><strong>D</strong> = แขนขวา (แถวล่างขวา)</li>
-              <li><strong>Space</strong> = กดยืนยันพร้อมในหน้าประกอบหุ่น</li>
-            </ul>
-          </div>
-          <div class="card" style="border-top:4px solid var(--p2);">
-            <div class="card-title" style="color:var(--p2);">ผู้เล่น 2 (ฝั่งขวา • สีน้ำเงิน)</div>
-            <ul style="padding-left:20px;line-height:1.9;">
-              <li><strong>↑ (ลูกศรขึ้น)</strong> = หัว (ตัวเลือกแถวบน)</li>
-              <li><strong>← (ลูกศรซ้าย)</strong> = แขนซ้าย (แถวล่างซ้าย)</li>
-              <li><strong>↓ (ลูกศรลง)</strong> = ขา (แถวล่างกลาง)</li>
-              <li><strong>→ (ลูกศรขวา)</strong> = แขนขวา (แถวล่างขวา)</li>
-              <li><strong>Enter</strong> = กดยืนยันพร้อมในหน้าประกอบหุ่น</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">กติกาการแข่งขัน</div>
-          <ol style="padding-left:20px;line-height:1.9;">
-            <li>เลือกชุดคำถามได้หลายชุด แล้วกดเข้าสู่หน้าประกอบหุ่น สามารถผสมชิ้นส่วนข้าม 4 ตระกูล (พยัคฆ์, คชสาร, อินทรี, นาคา) ได้อย่างอิสระ รวม 16 อาวุธ</li>
-            <li>เมื่อเข้าสู่การแข่ง ทั้งสองคนจะเห็นคำถามเดียวกันแบบเรียลไทม์ ตำแหน่งตัวเลือกจะสลับใหม่ทุกข้อ</li>
-            <li>ตอบถูกที่ปุ่มใด หุ่นจะโจมตีด้วยอาวุธของชิ้นส่วนนั้นทันทีและขึ้นข้อใหม่โดยไม่ต้องรอท่าจบ</li>
-            <li>หากตอบถูกอีกขณะกำลังโจมตี ท่าจะเข้าคิวรอใต้แถบพลังชีวิต</li>
-            <li>หากอีกฝ่ายตอบถูกขณะกำลังถูกโจมตี จะเกิดการ <strong>ปะทะ (CLASH)</strong> อาวุธชนกันกลางสนาม เสียพลังทั้งคู่</li>
-            <li>ตอบผิดต้องรอข้อถัดไป หากผิดทั้งคู่หรือหมดเวลา ระบบจะเฉลยคำตอบที่ถูกก่อนเปลี่ยนข้อ</li>
-            <li>ระบบใช้ <code>event.code</code> จึงเล่นได้แม้แป้นพิมพ์เปิดภาษาไทยอยู่ และสามารถแตะ/คลิกที่ปุ่มตัวเลือกแทนได้</li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- ==================== 5. จัดการคำถาม (Admin Only) ==================== -->
-      <section class="page-section" id="page-manage">
-        <div class="page-header">
-          <div>
-            <h1>🗂️ จัดการชุดคำถามและคลังข้อสอบ</h1>
-            <p>สำหรับผู้ดูแลระบบเท่านั้น (ตรวจสอบ Token ฝั่งเซิร์ฟเวอร์ทุกครั้ง)</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-outline" onclick="openTitleArena()">← กลับหน้าเกม</button>
-            <button class="btn btn-primary" onclick="openSetModal(null)">➕ เพิ่มชุดคำถาม</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">รายการชุดคำถาม</div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ชื่อชุดคำถาม</th>
-                  <th>วิชา</th>
-                  <th>จำนวนข้อ (พร้อมเล่น/ทั้งหมด)</th>
-                  <th>สถานะ</th>
-                  <th>จัดการ</th>
-                </tr>
-              </thead>
-              <tbody id="adminSetsBody">
-                <tr><td colspan="5" style="text-align:center;color:var(--muted);">ไม่มีข้อมูล</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card" id="adminQuestionsCard" style="display:none;">
-          <div class="card-title">
-            <span id="selectedSetTitle">คำถามในชุด</span>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-outline btn-sm" onclick="openBulkModal()">📋 วางหลายข้อพร้อมกัน</button>
-              <button class="btn btn-success btn-sm" onclick="openQuestionModal(null)">➕ เพิ่มคำถาม</button>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th style="width:52px;">ข้อ</th>
-                  <th>คำถาม</th>
-                  <th>ตัวเลือก (ข้อที่ถูกมี ✓)</th>
-                  <th style="width:90px;">รูปภาพ</th>
-                  <th style="width:100px;">สถานะ</th>
-                  <th style="width:150px;">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody id="adminQuestionsBody">
-                <tr><td colspan="6" style="text-align:center;color:var(--muted);">เลือกชุดคำถามด้านบนเพื่อดูและแก้ไขข้อสอบ</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== 6. ตั้งค่าเกม (Admin Only) ==================== -->
-      <section class="page-section" id="page-settings">
-        <div class="page-header">
-          <div>
-            <h1>⚙️ ตั้งค่าเกมเริ่มต้น</h1>
-            <p>กำหนดค่าเริ่มต้นของเวลาต่อข้อและความยาวการแข่ง</p>
-          </div>
-          <button class="btn btn-outline" onclick="openTitleArena()">← กลับหน้าเกม</button>
-        </div>
-
-        <div class="card" style="max-width:520px;">
-          <div class="form-group">
-            <label for="cfgTimePerQ">เวลาต่อข้อเริ่มต้น</label>
-            <select class="select" id="cfgTimePerQ">
-              <option value="10">10 วินาที</option>
-              <option value="20">20 วินาที</option>
-              <option value="30">30 วินาที</option>
-              <option value="0">ไม่จำกัดเวลา</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="cfgMatchLen">ความยาวการแข่งเริ่มต้น</label>
-            <select class="select" id="cfgMatchLen">
-              <option value="short">สั้น (HP × 0.70)</option>
-              <option value="normal">ปกติ (HP × 1.00)</option>
-              <option value="long">ยาว (HP × 1.45)</option>
-            </select>
-          </div>
-          <button class="btn btn-primary" onclick="saveSettings()">💾 บันทึกการตั้งค่า</button>
-        </div>
-      </section>
-
-      <!-- ==================== 7. หน้าจอเกม 3D เต็มพื้นที่ ==================== -->
-      <section class="page-section" id="page-arena">
+      <!-- ==================== หน้าจอเกม 3D เต็มพื้นที่ ==================== -->
+      <section class="page-section active" id="page-arena">
         <div id="arenaStage" tabindex="0">
           <div id="threeCanvasWrap"></div>
 
@@ -1584,9 +1232,6 @@
               </div>
               <div class="title-quick-btns">
                 <button class="glass-pill-btn" id="titleMuteBtn" onclick="toggleMute()">🔊 เสียง</button>
-                <button class="glass-pill-btn" id="titleAdminManageBtn" style="display:none;border-color:#4ADE80;color:#BBF7D0;" onclick="exitTitleToMenu('manage')">🗂️ จัดการคำถาม</button>
-                <button class="glass-pill-btn" id="titleAdminSettingsBtn" style="display:none;border-color:#93C5FD;color:#DBEAFE;" onclick="exitTitleToMenu('settings')">⚙️ ตั้งค่า</button>
-                <button class="glass-pill-btn" id="titleAdminBtn" onclick="onTitleAdminClick()">🔐 Admin</button>
               </div>
             </div>
 
@@ -1677,154 +1322,6 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
-  <!-- Login Admin -->
-  <div class="modal-backdrop" id="loginModal">
-    <div class="modal sm">
-      <div class="modal-head">
-        <h3>🔐 เข้าสู่ระบบผู้ดูแล (Admin)</h3>
-        <button class="modal-close" onclick="closeModal('loginModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label for="adminPasswordInput">รหัสผ่านผู้ดูแลระบบ</label>
-          <input class="input" type="password" id="adminPasswordInput" placeholder="กรอกรหัสผ่าน..." onkeydown="if(event.key==='Enter') submitAdminLogin()">
-        </div>
-        <p style="font-size:12px;color:var(--muted);">* โทเค็นจะถูกเก็บในหน่วยความจำชั่วคราวเท่านั้น หากรีเฟรชหน้าเว็บจะต้องเข้าสู่ระบบใหม่</p>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-outline" onclick="closeModal('loginModal')">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="submitAdminLogin()">เข้าสู่ระบบ</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- เพิ่ม/แก้ไขชุดคำถาม -->
-  <div class="modal-backdrop" id="setModal">
-    <div class="modal sm">
-      <div class="modal-head">
-        <h3 id="setModalTitle">เพิ่มชุดคำถาม</h3>
-        <button class="modal-close" onclick="closeModal('setModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="editSetId">
-        <div class="form-group">
-          <label for="editSetName">ชื่อชุดคำถาม</label>
-          <input class="input" id="editSetName" placeholder="เช่น คณิตศาสตร์ ป.4">
-        </div>
-        <div class="form-group">
-          <label for="editSetSubject">วิชา</label>
-          <input class="input" id="editSetSubject" placeholder="เช่น คณิตศาสตร์">
-        </div>
-        <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;">
-          <input type="checkbox" id="editSetActive" checked style="width:18px;height:18px;">
-          <label for="editSetActive" style="margin:0;">เปิดใช้งานในเกม</label>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-outline" onclick="closeModal('setModal')">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="submitSaveSet()">บันทึก</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- เพิ่ม/แก้ไขคำถาม -->
-  <div class="modal-backdrop" id="questionModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="questionModalTitle">เพิ่มคำถาม</h3>
-        <button class="modal-close" onclick="closeModal('questionModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="editQId">
-        <input type="hidden" id="editQOrder">
-        <input type="hidden" id="editQExistingImageId">
-        <div class="form-group">
-          <label for="editQText">คำถาม</label>
-          <textarea class="textarea" id="editQText" style="min-height:70px;" placeholder="พิมพ์คำถาม..."></textarea>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="editQC1">ตัวเลือกที่ 1</label>
-            <input class="input" id="editQC1">
-          </div>
-          <div class="form-group">
-            <label for="editQC2">ตัวเลือกที่ 2</label>
-            <input class="input" id="editQC2">
-          </div>
-          <div class="form-group">
-            <label for="editQC3">ตัวเลือกที่ 3</label>
-            <input class="input" id="editQC3">
-          </div>
-          <div class="form-group">
-            <label for="editQC4">ตัวเลือกที่ 4</label>
-            <input class="input" id="editQC4">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="editQCorrect">คำตอบที่ถูกต้อง</label>
-            <select class="select" id="editQCorrect">
-              <option value="1">ตัวเลือกที่ 1</option>
-              <option value="2">ตัวเลือกที่ 2</option>
-              <option value="3">ตัวเลือกที่ 3</option>
-              <option value="4">ตัวเลือกที่ 4</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="editQImageFile">รูปประกอบ (ไม่เกิน 2 MB)</label>
-            <input class="input" type="file" id="editQImageFile" accept="image/*" onchange="onPickQuestionImage(event)">
-          </div>
-        </div>
-        <div id="editQImagePreviewBox" style="display:none;align-items:center;gap:12px;margin-top:4px;">
-          <img id="editQImagePreview" src="" alt="ตัวอย่างรูป" style="max-height:90px;border-radius:8px;border:1px solid var(--border);">
-          <button class="btn btn-danger btn-sm" type="button" onclick="clearQuestionImage()">ลบรูปภาพ</button>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-outline" onclick="closeModal('questionModal')">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="submitSaveQuestion()">บันทึกคำถาม</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- วางหลายข้อพร้อมกัน -->
-  <div class="modal-backdrop" id="bulkModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>📋 วางคำถามหลายข้อพร้อมกัน</h3>
-        <button class="modal-close" onclick="closeModal('bulkModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">
-          รูปแบบ 1 บรรทัดต่อ 1 ข้อ:<br>
-          <code>คำถาม | คำตอบที่ถูก | ตัวลวง | ตัวลวง | ตัวลวง</code>
-        </p>
-        <textarea class="textarea" id="bulkTextarea" style="min-height:180px;" placeholder="ตัวอย่าง:&#10;5 + 7 เท่ากับเท่าไร? | 12 | 10 | 11 | 13&#10;เมืองหลวงของไทยคือจังหวัดใด? | กรุงเทพมหานคร | เชียงใหม่ | ขอนแก่น | ภูเก็ต"></textarea>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-outline" onclick="closeModal('bulkModal')">ยกเลิก</button>
-        <button class="btn btn-primary" onclick="submitBulkQuestions()">นำเข้าคำถาม</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ยืนยันการลบ -->
-  <div class="modal-backdrop" id="confirmModal">
-    <div class="modal sm">
-      <div class="modal-head">
-        <h3>⚠️ ยืนยันการดำเนินการ</h3>
-        <button class="modal-close" onclick="closeModal('confirmModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <p id="confirmMessage">คุณต้องการลบรายการนี้ใช่หรือไม่?</p>
-      </div>
-      <div class="modal-foot">
-        <button class="btn btn-outline" onclick="closeModal('confirmModal')">ยกเลิก</button>
-        <button class="btn btn-danger" id="confirmOkBtn">ยืนยันลบ</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal รวมหน้าภาพรวม / ประวัติ / วิธีเล่น บนหน้าจอเกม -->
   <div class="modal-backdrop" id="infoOverlayModal">
     <div class="modal" style="max-width:780px;background:#0F203D;color:#F8FAFC;border:2px solid #F5B82E;">
@@ -1847,11 +1344,8 @@
 
 <script>
 // ============================================================
-// GitHub Pages Data Adapter (อ่านจาก ./data/*.json โดยตรง)
-// หากต้องการบันทึกประวัติและแก้ไขข้อสอบผ่านหน้า Admin ให้ใส่ URL ของ Cloudflare Worker ด้านล่าง
+// GitHub Static Data Loader (อ่านจาก ./data/*.json โดยตรง ไม่มี Google Apps Script)
 // ============================================================
-const API_BASE_URL = "";
-
 async function fetchLocalJson_(p, fallback) {
   try {
     const res = await fetch(p + "?t=" + Date.now(), { cache: "no-store" });
@@ -1872,138 +1366,66 @@ function isQCompleteClient_(q) {
     c >= 1 && c <= 4;
 }
 
-async function callWorker_(action, payload) {
-  if (!API_BASE_URL) {
-    return { ok: false, message: "โหมด GitHub Pages แบบอ่านอย่างเดียว: ยังไม่ได้ตั้งค่า API_BASE_URL ของ Cloudflare Worker" };
-  }
-  const res = await fetch(API_BASE_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(Object.assign({ action: action }, payload || {}))
+async function loadGameBootstrap_() {
+  const [sets, questions, matches, settings] = await Promise.all([
+    fetchLocalJson_("./data/sets.json", []),
+    fetchLocalJson_("./data/questions.json", []),
+    fetchLocalJson_("./data/matches.json", []),
+    fetchLocalJson_("./data/settings.json", { timePerQuestion: "20", matchLength: "normal" })
+  ]);
+  const validBySet = {}, totalBySet = {};
+  sets.forEach(s => { validBySet[s.id] = 0; totalBySet[s.id] = 0; });
+  questions.forEach(q => {
+    totalBySet[q.setId] = (totalBySet[q.setId] || 0) + 1;
+    if (isQCompleteClient_(q)) validBySet[q.setId] = (validBySet[q.setId] || 0) + 1;
   });
-  return await res.json();
+  return {
+    settings: settings || { timePerQuestion: "20", matchLength: "normal" },
+    sets: sets.map(s => ({
+      id: s.id, name: s.name, subject: s.subject, active: !!s.active,
+      totalQuestions: totalBySet[s.id] || 0, validQuestions: validBySet[s.id] || 0
+    })),
+    dashboard: {
+      totalSets: sets.length,
+      totalQuestions: questions.length,
+      totalMatches: matches.length
+    },
+    matches: matches.slice().reverse(),
+    rawQuestions: questions
+  };
 }
 
-const ghApiMethods_ = {
-  async getAppBootstrap() {
-    const [sets, questions, matches, settings] = await Promise.all([
-      fetchLocalJson_("./data/sets.json", []),
-      fetchLocalJson_("./data/questions.json", []),
-      fetchLocalJson_("./data/matches.json", []),
-      fetchLocalJson_("./data/settings.json", { timePerQuestion: "20", matchLength: "normal" })
-    ]);
-    const validBySet = {}, totalBySet = {};
-    sets.forEach(s => { validBySet[s.id] = 0; totalBySet[s.id] = 0; });
-    questions.forEach(q => {
-      totalBySet[q.setId] = (totalBySet[q.setId] || 0) + 1;
-      if (isQCompleteClient_(q)) validBySet[q.setId] = (validBySet[q.setId] || 0) + 1;
-    });
-    const baseUrl = window.location.origin + window.location.pathname;
-    return {
-      ok: true,
-      appUrl: baseUrl,
-      playUrl: baseUrl + "?mode=play",
-      settings: settings || { timePerQuestion: "20", matchLength: "normal" },
-      sets: sets.map(s => ({
-        id: s.id, name: s.name, subject: s.subject, active: !!s.active,
-        totalQuestions: totalBySet[s.id] || 0, validQuestions: validBySet[s.id] || 0,
-        createdAt: s.createdAt || "", updatedAt: s.updatedAt || ""
-      })),
-      dashboard: {
-        totalSets: sets.length,
-        totalQuestions: questions.length,
-        totalMatches: matches.length,
-        subjectStats: [],
-        hardQuestions: []
-      },
-      matches: matches.slice().reverse()
-    };
-  },
-  async getQuestionsForGame(setIds) {
-    const [sets, questions] = await Promise.all([
-      fetchLocalJson_("./data/sets.json", []),
-      fetchLocalJson_("./data/questions.json", [])
-    ]);
-    const wanted = {}; (setIds || []).forEach(id => { wanted[String(id)] = true; });
-    const setMap = {}; const names = [];
-    sets.forEach(s => { if (wanted[s.id] && s.active) { setMap[s.id] = s; names.push(s.name); } });
-    const pool = questions.filter(q => setMap[q.setId] && isQCompleteClient_(q)).map(q => ({
+function buildQuestionsPool_(setIds) {
+  const wanted = {};
+  (setIds || []).forEach(id => { wanted[String(id)] = true; });
+  const setMap = {};
+  const names = [];
+  (appState.bootstrap.sets || []).forEach(s => {
+    if (wanted[s.id] && s.active) { setMap[s.id] = s; names.push(s.name); }
+  });
+  const pool = (appState.bootstrap.rawQuestions || [])
+    .filter(q => setMap[q.setId] && isQCompleteClient_(q))
+    .map(q => ({
       id: q.id, setId: q.setId, setName: setMap[q.setId].name, subject: setMap[q.setId].subject,
       question: q.question, choices: [q.choice1, q.choice2, q.choice3, q.choice4],
       correct: Number(q.correct), imageDataUrl: q.imageUrl || ""
     }));
-    if (pool.length === 0) return { ok: false, message: "ชุดคำถามที่เลือกไม่มีข้อที่สมบูรณ์พร้อมเล่น" };
-    return { ok: true, setNames: names.join(", "), questions: pool };
-  },
-  loginAdmin(passwordInput) { return callWorker_("loginAdmin", { passwordInput }); },
-  logoutAdmin(token) { return callWorker_("logoutAdmin", { token }); },
-  saveMatchResult(payload) { return callWorker_("saveMatchResult", { payload }); },
-  getAdminSetQuestions(token, setId) { return callWorker_("getAdminSetQuestions", { token, setId }); },
-  getQuestionImageDataUrl() { return Promise.resolve({ ok: true, dataUrl: "" }); },
-  saveQuestionSet(token, setData) { return callWorker_("saveQuestionSet", { token, setData }); },
-  toggleSetActive(token, setId, active) { return callWorker_("toggleSetActive", { token, setId, active }); },
-  duplicateQuestionSet(token, setId) { return callWorker_("duplicateQuestionSet", { token, setId }); },
-  deleteQuestionSet(token, setId) { return callWorker_("deleteQuestionSet", { token, setId }); },
-  saveQuestion(token, qData) { return callWorker_("saveQuestion", { token, qData }); },
-  bulkAddQuestions(token, setId, rawText) { return callWorker_("bulkAddQuestions", { token, setId, rawText }); },
-  deleteQuestion(token, questionId) { return callWorker_("deleteQuestion", { token, questionId }); },
-  saveGameSettings(token, settingsObj) { return callWorker_("saveGameSettings", { token, settingsObj }); }
-};
-
-function makeGhRunner_() {
-  let okFn = null, failFn = null;
-  const runner = {
-    withSuccessHandler(fn) { okFn = fn; return runner; },
-    withFailureHandler(fn) { failFn = fn; return runner; }
-  };
-  Object.keys(ghApiMethods_).forEach(k => {
-    runner[k] = function () {
-      const args = arguments;
-      Promise.resolve().then(() => ghApiMethods_[k].apply(null, args)).then(
-        res => { if (typeof okFn === "function") okFn(res); },
-        err => { if (typeof failFn === "function") failFn(err); }
-      );
-    };
-  });
-  return runner;
+  return { setNames: names.join(", "), questions: pool };
 }
 
-window.google = {
-  script: {
-    get run() { return makeGhRunner_(); },
-    url: {
-      getLocation(cb) {
-        const sp = new URLSearchParams(window.location.search || "");
-        const parameter = {};
-        sp.forEach((v, k) => { parameter[k] = v; });
-        if (typeof cb === "function") cb({ parameter });
-      }
-    }
-  }
-};
-
 // ============================================================
-// 1. สถานะของระบบ (เก็บเฉพาะในหน่วยความจำ JS ห้ามใช้ Web Storage)
+// 1. สถานะของระบบ (เก็บในหน่วยความจำ JS เท่านั้น)
 // ============================================================
 const appState = {
-  page: "dashboard",
-  playerOnlyMode: false,
-  adminToken: null, // เก็บ Token เฉพาะในตัวแปร RAM เท่านั้น
+  page: "arena",
   bootstrap: {
-    appUrl: "",
-    playUrl: "",
     settings: { timePerQuestion: "20", matchLength: "normal" },
     sets: [],
-    dashboard: { totalSets: 0, totalQuestions: 0, totalMatches: 0, subjectStats: [], hardQuestions: [] },
-    matches: []
+    dashboard: { totalSets: 0, totalQuestions: 0, totalMatches: 0 },
+    matches: [],
+    rawQuestions: []
   },
-  selectedPlaySetIds: [],
-  adminSelectedSetId: "",
-  adminQuestions: [],
-  pendingImageBase64: "",
-  pendingImageName: "",
-  removeExistingImage: false,
-  confirmAction: null
+  selectedPlaySetIds: []
 };
 
 // ============================================================
@@ -2103,151 +1525,37 @@ function closeModal(id) {
   document.getElementById(id).classList.remove("show");
 }
 
-function askConfirm(message, onOk) {
-  document.getElementById("confirmMessage").textContent = message;
-  appState.confirmAction = onOk;
-  openModal("confirmModal");
-}
-
-document.getElementById("confirmOkBtn").addEventListener("click", function () {
-  const fn = appState.confirmAction;
-  appState.confirmAction = null;
-  closeModal("confirmModal");
-  if (typeof fn === "function") fn();
-});
-
-function toggleSidebar(open) {
-  const sb = document.getElementById("sidebar");
-  const bd = document.getElementById("sidebarBackdrop");
-  if (open) {
-    sb.classList.add("open");
-    bd.classList.add("show");
-  } else {
-    sb.classList.remove("open");
-    bd.classList.remove("show");
-  }
-}
-
-function navigate(page) {
-  if ((page === "manage" || page === "settings") && (appState.playerOnlyMode || !appState.adminToken)) {
-    if (appState.playerOnlyMode) {
-      showToast("ลิงก์นี้สำหรับเล่นเกมเท่านั้น", "warn");
-      return;
+// ============================================================
+// 4. โหลดข้อมูลชุดคำถามจากไฟล์ JSON บน GitHub
+// ============================================================
+async function refreshBootstrap(callback) {
+  showLoading("กำลังโหลดข้อมูลชุดคำถาม...");
+  try {
+    const res = await loadGameBootstrap_();
+    hideLoading();
+    appState.bootstrap = res;
+    if (appState.selectedPlaySetIds.length === 0) {
+      appState.selectedPlaySetIds = res.sets.filter(function (s) {
+        return s.active && s.validQuestions > 0;
+      }).map(function (s) { return s.id; });
+    } else {
+      const activeIds = {};
+      res.sets.forEach(function (s) { if (s.active && s.validQuestions > 0) activeIds[s.id] = true; });
+      appState.selectedPlaySetIds = appState.selectedPlaySetIds.filter(function (id) { return activeIds[id]; });
     }
-    openModal("loginModal");
-    showToast("กรุณาเข้าสู่ระบบ Admin ก่อนใช้งานเมนูนี้", "warn");
-    return;
+    const tSel = document.getElementById("titleTimeSelect");
+    const lSel = document.getElementById("titleLengthSelect");
+    if (tSel) tSel.value = (res.settings && res.settings.timePerQuestion) || "20";
+    if (lSel) lSel.value = (res.settings && res.settings.matchLength) || "normal";
+    renderTitleSetChips();
+    if (res.sets.length === 0) {
+      showToast("ยังไม่มีชุดคำถามในไฟล์ data/sets.json", "warn");
+    }
+    if (typeof callback === "function") callback();
+  } catch (err) {
+    hideLoading();
+    showToast("โหลดข้อมูลไม่สำเร็จ: " + (err && err.message ? err.message : String(err)), "error");
   }
-
-  // หยุดการวาด 3D ทันทีเมื่อออกจากหน้าสนามประลอง
-  if (page !== "arena") {
-    stopGameLoop();
-    document.body.classList.remove("game-fullscreen");
-  } else {
-    document.body.classList.add("game-fullscreen");
-  }
-
-  appState.page = page;
-  document.querySelectorAll(".page-section").forEach(function (sec) {
-    sec.classList.toggle("active", sec.id === "page-" + page);
-  });
-  document.querySelectorAll(".nav-btn[data-page]").forEach(function (btn) {
-    btn.classList.toggle("active", btn.getAttribute("data-page") === page);
-  });
-  toggleSidebar(false);
-
-  if (page === "manage") renderAdminSetsTable();
-  if (page === "history") renderHistoryTable();
-  if (page === "play") renderPlaySetSelection();
-  if (page === "settings") {
-    document.getElementById("cfgTimePerQ").value = appState.bootstrap.settings.timePerQuestion || "20";
-    document.getElementById("cfgMatchLen").value = appState.bootstrap.settings.matchLength || "normal";
-  }
-}
-
-// ============================================================
-// 4. การเชื่อมต่อ Google Apps Script (withSuccessHandler + withFailureHandler ทุกจุด)
-// ============================================================
-function refreshBootstrap(callback) {
-  showLoading("กำลังโหลดข้อมูลระบบ...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      try {
-        hideLoading();
-        if (!res || !res.ok) {
-          showToast((res && res.message) || "โหลดข้อมูลไม่สำเร็จ", "error");
-          return;
-        }
-        appState.bootstrap = res;
-        if (appState.selectedPlaySetIds.length === 0) {
-          appState.selectedPlaySetIds = res.sets.filter(function (s) {
-            return s.active && s.validQuestions > 0;
-          }).map(function (s) { return s.id; });
-        } else {
-          const activeIds = {};
-          res.sets.forEach(function (s) { if (s.active && s.validQuestions > 0) activeIds[s.id] = true; });
-          appState.selectedPlaySetIds = appState.selectedPlaySetIds.filter(function (id) { return activeIds[id]; });
-        }
-        const tSel = document.getElementById("gameTimeSelect");
-        const lSel = document.getElementById("gameLengthSelect");
-        if (tSel) tSel.value = (res.settings && res.settings.timePerQuestion) || "20";
-        if (lSel) lSel.value = (res.settings && res.settings.matchLength) || "normal";
-        renderDashboard();
-        renderPlaySetSelection();
-        renderTitleSetChips();
-        populateHistorySubjectFilter();
-        renderHistoryTable();
-        renderAdminSetsTable();
-        updateAdminUI();
-        if (res.sets.length === 0) {
-          showToast("ยังไม่มีชุดคำถาม กรุณารันฟังก์ชัน setupSystem() ใน Apps Script ก่อนใช้งาน", "warn");
-        }
-        if (typeof callback === "function") callback();
-      } catch (renderErr) {
-        hideLoading();
-        showToast("เกิดข้อผิดพลาดในการแสดงผล: " + renderErr.message, "error");
-      }
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ: " + (err && err.message ? err.message : String(err)), "error");
-    })
-    .getAppBootstrap();
-}
-
-function updateAdminUI() {
-  const loggedIn = !appState.playerOnlyMode && !!appState.adminToken;
-  document.body.classList.toggle("player-only-mode", !!appState.playerOnlyMode);
-  document.querySelectorAll(".admin-only-nav").forEach(function (el) {
-    el.style.display = loggedIn ? "flex" : "none";
-  });
-  const linksCard = document.getElementById("adminLinksCard");
-  if (linksCard) {
-    linksCard.style.display = loggedIn ? "block" : "none";
-    document.getElementById("sharePlayUrl").value = appState.bootstrap.playUrl || "";
-    document.getElementById("shareAdminUrl").value = appState.bootstrap.appUrl || "";
-  }
-  document.getElementById("authNavText").textContent = loggedIn ? "ออกจากระบบ Admin" : "เข้าสู่ระบบ Admin";
-  document.getElementById("adminStatusText").textContent = appState.playerOnlyMode
-    ? "สถานะ: โหมดผู้เล่น"
-    : (loggedIn ? "สถานะ: ผู้ดูแลระบบ" : "สถานะ: ผู้ใช้ทั่วไป");
-  document.getElementById("adminStatusDot").classList.toggle("online", loggedIn);
-  const mb = document.getElementById("mobileAdminBadge");
-  mb.textContent = appState.playerOnlyMode ? "ผู้เล่น" : (loggedIn ? "Admin" : "ผู้ใช้ทั่วไป");
-  mb.className = "badge " + (loggedIn ? "badge-gold" : "badge-off");
-  const taBtn = document.getElementById("titleAdminBtn");
-  const tmBtn = document.getElementById("titleAdminManageBtn");
-  const tsBtn = document.getElementById("titleAdminSettingsBtn");
-  if (taBtn) {
-    taBtn.style.display = appState.playerOnlyMode ? "none" : "inline-flex";
-    taBtn.textContent = loggedIn ? "🔓 ออกจาก Admin" : "🔐 Admin";
-  }
-  if (tmBtn) tmBtn.style.display = loggedIn ? "inline-flex" : "none";
-  if (tsBtn) tsBtn.style.display = loggedIn ? "inline-flex" : "none";
-}
-
-function onTitleAdminClick() {
-  onAuthNavClick();
 }
 
 function openInfoModal(kind) {
@@ -2257,7 +1565,7 @@ function openInfoModal(kind) {
 
   if (kind === "dashboard") {
     titleEl.textContent = "📊 ภาพรวมระบบและสถิติ";
-    const d = appState.bootstrap.dashboard || { totalSets: 0, totalQuestions: 0, totalMatches: 0, subjectStats: [], hardQuestions: [] };
+    const d = appState.bootstrap.dashboard || { totalSets: 0, totalQuestions: 0, totalMatches: 0 };
     const setsHtml = (appState.bootstrap.sets || []).map(function (s) {
       return '<div style="display:flex;justify-content:space-between;padding:8px 12px;background:rgba(255,255,255,0.06);border-radius:10px;margin-bottom:6px;">' +
         '<span><strong>' + escHtml(s.name) + '</strong> (' + escHtml(s.subject) + ')</span>' +
@@ -2310,593 +1618,11 @@ function openInfoModal(kind) {
   openModal("infoOverlayModal");
 }
 
-function copyShareUrl(inputId, successMsg) {
-  const input = document.getElementById(inputId);
-  if (!input || !input.value) {
-    showToast("ยังไม่มีลิงก์ในระบบ กรุณาตรวจสอบการตั้งค่าลิงก์ฝั่งเซิร์ฟเวอร์", "warn");
-    return;
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(input.value).then(function () {
-      showToast(successMsg, "success");
-    }).catch(function () {
-      input.select();
-      document.execCommand("copy");
-      showToast(successMsg, "success");
-    });
-  } else {
-    input.select();
-    document.execCommand("copy");
-    showToast(successMsg, "success");
-  }
-}
-
-function onAuthNavClick() {
-  if (appState.playerOnlyMode) return;
-  if (appState.adminToken) {
-    showLoading("กำลังออกจากระบบ...");
-    const tok = appState.adminToken;
-    google.script.run
-      .withSuccessHandler(function () {
-        hideLoading();
-        appState.adminToken = null;
-        updateAdminUI();
-        showToast("ออกจากระบบผู้ดูแลแล้ว", "success");
-        if (appState.page === "manage" || appState.page === "settings") {
-          navigate("dashboard");
-        }
-      })
-      .withFailureHandler(function (err) {
-        hideLoading();
-        appState.adminToken = null;
-        updateAdminUI();
-        showToast("ออกจากระบบแล้ว (" + err.message + ")", "warn");
-        navigate("dashboard");
-      })
-      .logoutAdmin(tok);
-  } else {
-    document.getElementById("adminPasswordInput").value = "";
-    openModal("loginModal");
-    setTimeout(function () { document.getElementById("adminPasswordInput").focus(); }, 60);
-  }
-}
-
-function submitAdminLogin() {
-  const pw = document.getElementById("adminPasswordInput").value;
-  if (!pw) {
-    showToast("กรุณากรอกรหัสผ่าน", "warn");
-    return;
-  }
-  showLoading("กำลังตรวจสอบรหัสผ่าน...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) {
-        showToast((res && res.message) || "รหัสผ่านไม่ถูกต้อง", "error");
-        return;
-      }
-      appState.adminToken = res.token;
-      closeModal("loginModal");
-      updateAdminUI();
-      showToast("เข้าสู่ระบบผู้ดูแลสำเร็จ", "success");
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("เข้าสู่ระบบล้มเหลว: " + err.message, "error");
-    })
-    .loginAdmin(pw);
-}
-
-// ============================================================
-// 5. Render Dashboard / เล่นเกม / ประวัติ
-// ============================================================
-function renderDashboard() {
-  const d = appState.bootstrap.dashboard;
-  document.getElementById("statTotalSets").textContent = d.totalSets;
-  document.getElementById("statTotalQuestions").textContent = d.totalQuestions;
-  document.getElementById("statTotalMatches").textContent = d.totalMatches;
-
-  const sBox = document.getElementById("subjectStatsBox");
-  if (!d.subjectStats || d.subjectStats.length === 0) {
-    sBox.innerHTML = '<p style="color:var(--muted);">ยังไม่มีข้อมูลการแข่งขัน</p>';
-  } else {
-    sBox.innerHTML = d.subjectStats.map(function (st) {
-      const total = st.correct + st.wrong;
-      const pct = total > 0 ? Math.round((st.correct / total) * 100) : 0;
-      return (
-        '<div class="bar-row">' +
-          '<div class="bar-head"><span>' + escHtml(st.subject) + '</span><span>ถูก ' + pct + '% (' + st.correct + '/' + total + ')</span></div>' +
-          '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div>' +
-        '</div>'
-      );
-    }).join("");
-  }
-
-  const hBody = document.getElementById("hardQuestionsBody");
-  if (!d.hardQuestions || d.hardQuestions.length === 0) {
-    hBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);">ยังไม่มีสถิติข้อที่ตอบผิด</td></tr>';
-  } else {
-    hBody.innerHTML = d.hardQuestions.map(function (item) {
-      return (
-        '<tr>' +
-          '<td>' + escHtml(item.question) + '</td>' +
-          '<td><span class="badge badge-blue">' + escHtml(item.subject) + '</span></td>' +
-          '<td><span class="badge badge-danger">' + item.wrongCount + '/' + item.totalCount + '</span></td>' +
-        '</tr>'
-      );
-    }).join("");
-  }
-}
-
-function renderPlaySetSelection() {
-  const grid = document.getElementById("playSetGrid");
-  const activeSets = appState.bootstrap.sets.filter(function (s) { return s.active; });
-  if (activeSets.length === 0) {
-    grid.innerHTML = '<p style="color:var(--muted);">ยังไม่มีชุดคำถามที่เปิดใช้งาน</p>';
-    return;
-  }
-  grid.innerHTML = activeSets.map(function (s) {
-    const checked = appState.selectedPlaySetIds.indexOf(s.id) >= 0;
-    const playable = s.validQuestions > 0;
-    return (
-      '<label class="set-pick-card ' + (checked ? 'selected' : '') + '">' +
-        '<input type="checkbox" ' + (checked ? 'checked' : '') + ' ' + (!playable ? 'disabled' : '') +
-        ' onchange="togglePlaySet(\'' + escHtml(s.id) + '\', this.checked)">' +
-        '<div>' +
-          '<div style="font-weight:700;color:var(--navy);">' + escHtml(s.name) + '</div>' +
-          '<div style="font-size:13px;color:var(--muted);margin-top:2px;">วิชา: ' + escHtml(s.subject) + '</div>' +
-          '<div style="margin-top:4px;">' +
-            '<span class="badge ' + (playable ? 'badge-ok' : 'badge-warn') + '">พร้อมเล่น ' + s.validQuestions + ' ข้อ</span>' +
-          '</div>' +
-        '</div>' +
-      '</label>'
-    );
-  }).join("");
-}
-
 function togglePlaySet(id, isChecked) {
   const idx = appState.selectedPlaySetIds.indexOf(id);
   if (isChecked && idx < 0) appState.selectedPlaySetIds.push(id);
   if (!isChecked && idx >= 0) appState.selectedPlaySetIds.splice(idx, 1);
-  renderPlaySetSelection();
   renderTitleSetChips();
-}
-
-function toggleSelectAllSets() {
-  const playableIds = appState.bootstrap.sets
-    .filter(function (s) { return s.active && s.validQuestions > 0; })
-    .map(function (s) { return s.id; });
-  if (appState.selectedPlaySetIds.length === playableIds.length) {
-    appState.selectedPlaySetIds = [];
-  } else {
-    appState.selectedPlaySetIds = playableIds;
-  }
-  renderPlaySetSelection();
-}
-
-function populateHistorySubjectFilter() {
-  const sel = document.getElementById("histSubject");
-  const cur = sel.value;
-  const subjects = {};
-  appState.bootstrap.sets.forEach(function (s) { if (s.subject) subjects[s.subject] = true; });
-  let html = '<option value="">ทุกวิชา</option>';
-  Object.keys(subjects).forEach(function (subj) {
-    html += '<option value="' + escHtml(subj) + '">' + escHtml(subj) + '</option>';
-  });
-  sel.innerHTML = html;
-  sel.value = cur;
-}
-
-function renderHistoryTable() {
-  const q = String(document.getElementById("histSearch").value || "").trim().toLowerCase();
-  const subjFilter = String(document.getElementById("histSubject").value || "").trim();
-  const setSubjByName = {};
-  appState.bootstrap.sets.forEach(function (s) { setSubjByName[s.name] = s.subject; });
-
-  const list = (appState.bootstrap.matches || []).filter(function (m) {
-    const hay = (m.setNames + " " + m.winner + " " + m.p1Build + " " + m.p2Build + " " + m.playedAt).toLowerCase();
-    if (q && hay.indexOf(q) < 0) return false;
-    if (subjFilter) {
-      const names = String(m.setNames || "").split(",").map(function (x) { return x.trim(); });
-      const matched = names.some(function (n) { return setSubjByName[n] === subjFilter; }) ||
-                      String(m.setNames || "").indexOf(subjFilter) >= 0;
-      if (!matched) return false;
-    }
-    return true;
-  });
-
-  const body = document.getElementById("historyTableBody");
-  if (list.length === 0) {
-    body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">ไม่พบประวัติการแข่งขันที่ตรงเงื่อนไข</td></tr>';
-    return;
-  }
-  body.innerHTML = list.map(function (m) {
-    const winBadge = m.winner.indexOf("1") >= 0
-      ? '<span class="badge badge-red">' + escHtml(m.winner) + '</span>'
-      : (m.winner.indexOf("2") >= 0
-        ? '<span class="badge badge-blue">' + escHtml(m.winner) + '</span>'
-        : '<span class="badge badge-gold">' + escHtml(m.winner) + '</span>');
-    return (
-      '<tr>' +
-        '<td>' + escHtml(m.playedAt) + '</td>' +
-        '<td>' + escHtml(m.setNames) + '</td>' +
-        '<td>' + winBadge + '</td>' +
-        '<td>' + m.p1Correct + ' / ' + m.p1Wrong + '</td>' +
-        '<td>' + m.p2Correct + ' / ' + m.p2Wrong + '</td>' +
-        '<td>' + m.durationSec + ' วิ</td>' +
-      '</tr>'
-    );
-  }).join("");
-}
-
-// ============================================================
-// 6. จัดการคำถามและตั้งค่า (Admin)
-// ============================================================
-function renderAdminSetsTable() {
-  const body = document.getElementById("adminSetsBody");
-  const sets = appState.bootstrap.sets || [];
-  if (sets.length === 0) {
-    body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);">ยังไม่มีชุดคำถาม</td></tr>';
-    return;
-  }
-  body.innerHTML = sets.map(function (s) {
-    const incomplete = s.totalQuestions - s.validQuestions;
-    return (
-      '<tr>' +
-        '<td><strong>' + escHtml(s.name) + '</strong></td>' +
-        '<td>' + escHtml(s.subject) + '</td>' +
-        '<td>' + s.validQuestions + ' / ' + s.totalQuestions + (incomplete > 0 ? ' <span class="badge badge-warn">ไม่ครบ ' + incomplete + '</span>' : '') + '</td>' +
-        '<td><span class="badge ' + (s.active ? 'badge-ok' : 'badge-off') + '">' + (s.active ? 'เปิดใช้งาน' : 'ปิดอยู่') + '</span></td>' +
-        '<td style="display:flex;gap:5px;flex-wrap:wrap;">' +
-          '<button class="btn btn-primary btn-sm" onclick="selectAdminSet(\'' + escHtml(s.id) + '\')">จัดการข้อสอบ</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="openSetModal(\'' + escHtml(s.id) + '\')">แก้ไข</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="doToggleSetActive(\'' + escHtml(s.id) + '\',' + (!s.active) + ')">' + (s.active ? 'ปิด' : 'เปิด') + '</button>' +
-          '<button class="btn btn-outline btn-sm" onclick="doDuplicateSet(\'' + escHtml(s.id) + '\')">ทำสำเนา</button>' +
-          '<button class="btn btn-danger btn-sm" onclick="confirmDeleteSet(\'' + escHtml(s.id) + '\',\'' + escHtml(s.name) + '\')">ลบ</button>' +
-        '</td>' +
-      '</tr>'
-    );
-  }).join("");
-}
-
-function openSetModal(setId) {
-  if (!setId) {
-    document.getElementById("setModalTitle").textContent = "เพิ่มชุดคำถาม";
-    document.getElementById("editSetId").value = "";
-    document.getElementById("editSetName").value = "";
-    document.getElementById("editSetSubject").value = "";
-    document.getElementById("editSetActive").checked = true;
-  } else {
-    const s = appState.bootstrap.sets.find(function (x) { return x.id === setId; });
-    if (!s) return;
-    document.getElementById("setModalTitle").textContent = "แก้ไขชุดคำถาม";
-    document.getElementById("editSetId").value = s.id;
-    document.getElementById("editSetName").value = s.name;
-    document.getElementById("editSetSubject").value = s.subject;
-    document.getElementById("editSetActive").checked = !!s.active;
-  }
-  openModal("setModal");
-}
-
-function submitSaveSet() {
-  const payload = {
-    id: document.getElementById("editSetId").value,
-    name: document.getElementById("editSetName").value.trim(),
-    subject: document.getElementById("editSetSubject").value.trim(),
-    active: document.getElementById("editSetActive").checked
-  };
-  if (!payload.name || !payload.subject) {
-    showToast("กรุณากรอกชื่อชุดและวิชาให้ครบ", "warn");
-    return;
-  }
-  showLoading("กำลังบันทึกชุดคำถาม...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) {
-        showToast((res && res.message) || "บันทึกไม่สำเร็จ", "error");
-        return;
-      }
-      closeModal("setModal");
-      showToast(res.message, "success");
-      refreshBootstrap();
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("ผิดพลาด: " + err.message, "error");
-    })
-    .saveQuestionSet(appState.adminToken, payload);
-}
-
-function doToggleSetActive(setId, active) {
-  showLoading("กำลังอัปเดตสถานะ...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) { showToast((res && res.message) || "ไม่สำเร็จ", "error"); return; }
-      showToast(res.message, "success");
-      refreshBootstrap();
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("ผิดพลาด: " + err.message, "error");
-    })
-    .toggleSetActive(appState.adminToken, setId, active);
-}
-
-function doDuplicateSet(setId) {
-  showLoading("กำลังทำสำเนาชุดคำถาม...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) { showToast((res && res.message) || "ไม่สำเร็จ", "error"); return; }
-      showToast(res.message, "success");
-      refreshBootstrap();
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("ผิดพลาด: " + err.message, "error");
-    })
-    .duplicateQuestionSet(appState.adminToken, setId);
-}
-
-function confirmDeleteSet(setId, setName) {
-  askConfirm("ต้องการลบชุดคำถาม \"" + setName + "\" และคำถามทั้งหมดในชุดนี้ใช่หรือไม่?", function () {
-    showLoading("กำลังลบชุดคำถาม...");
-    google.script.run
-      .withSuccessHandler(function (res) {
-        hideLoading();
-        if (!res || !res.ok) { showToast((res && res.message) || "ลบไม่สำเร็จ", "error"); return; }
-        if (appState.adminSelectedSetId === setId) {
-          appState.adminSelectedSetId = "";
-          document.getElementById("adminQuestionsCard").style.display = "none";
-        }
-        showToast(res.message, "success");
-        refreshBootstrap();
-      })
-      .withFailureHandler(function (err) {
-        hideLoading();
-        showToast("ผิดพลาด: " + err.message, "error");
-      })
-      .deleteQuestionSet(appState.adminToken, setId);
-  });
-}
-
-function selectAdminSet(setId) {
-  appState.adminSelectedSetId = setId;
-  const s = appState.bootstrap.sets.find(function (x) { return x.id === setId; });
-  document.getElementById("selectedSetTitle").textContent = "คำถามในชุด: " + (s ? s.name : setId);
-  document.getElementById("adminQuestionsCard").style.display = "block";
-  loadAdminQuestions(setId);
-}
-
-function loadAdminQuestions(setId) {
-  showLoading("กำลังโหลดคำถาม...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) {
-        showToast((res && res.message) || "โหลดคำถามไม่สำเร็จ", "error");
-        return;
-      }
-      appState.adminQuestions = res.questions || [];
-      renderAdminQuestionsTable();
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("ผิดพลาด: " + err.message, "error");
-    })
-    .getAdminSetQuestions(appState.adminToken, setId);
-}
-
-function renderAdminQuestionsTable() {
-  const body = document.getElementById("adminQuestionsBody");
-  const qs = appState.adminQuestions || [];
-  if (qs.length === 0) {
-    body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);">ยังไม่มีคำถามในชุดนี้</td></tr>';
-    return;
-  }
-  body.innerHTML = qs.map(function (q, idx) {
-    const choicesHtml = [q.choice1, q.choice2, q.choice3, q.choice4].map(function (c, i) {
-      const isOk = (i + 1) === Number(q.correct);
-      return '<div style="font-size:12px;' + (isOk ? 'color:var(--success);font-weight:700;' : 'color:var(--muted);') + '">' +
-        (i + 1) + '. ' + escHtml(c || "(ว่าง)") + (isOk ? ' ✓' : '') + '</div>';
-    }).join("");
-    return (
-      '<tr>' +
-        '<td>' + (idx + 1) + '</td>' +
-        '<td>' + escHtml(q.question || "(ยังไม่ได้กรอกคำถาม)") + '</td>' +
-        '<td>' + choicesHtml + '</td>' +
-        '<td>' + (q.imageId ? '<span class="badge badge-blue">มีรูป</span>' : '-') + '</td>' +
-        '<td>' + (q.complete ? '<span class="badge badge-ok">สมบูรณ์</span>' : '<span class="badge badge-warn">ไม่ครบ</span>') + '</td>' +
-        '<td style="display:flex;gap:5px;">' +
-          '<button class="btn btn-outline btn-sm" onclick="openQuestionModal(\'' + escHtml(q.id) + '\')">แก้ไข</button>' +
-          '<button class="btn btn-danger btn-sm" onclick="confirmDeleteQuestion(\'' + escHtml(q.id) + '\')">ลบ</button>' +
-        '</td>' +
-      '</tr>'
-    );
-  }).join("");
-}
-
-function openQuestionModal(qId) {
-  appState.pendingImageBase64 = "";
-  appState.pendingImageName = "";
-  appState.removeExistingImage = false;
-  document.getElementById("editQImageFile").value = "";
-  document.getElementById("editQImagePreviewBox").style.display = "none";
-  document.getElementById("editQImagePreview").src = "";
-
-  if (!qId) {
-    document.getElementById("questionModalTitle").textContent = "เพิ่มคำถามใหม่";
-    document.getElementById("editQId").value = "";
-    document.getElementById("editQOrder").value = "";
-    document.getElementById("editQExistingImageId").value = "";
-    document.getElementById("editQText").value = "";
-    document.getElementById("editQC1").value = "";
-    document.getElementById("editQC2").value = "";
-    document.getElementById("editQC3").value = "";
-    document.getElementById("editQC4").value = "";
-    document.getElementById("editQCorrect").value = "1";
-  } else {
-    const q = appState.adminQuestions.find(function (x) { return x.id === qId; });
-    if (!q) return;
-    document.getElementById("questionModalTitle").textContent = "แก้ไขคำถาม";
-    document.getElementById("editQId").value = q.id;
-    document.getElementById("editQOrder").value = q.order;
-    document.getElementById("editQExistingImageId").value = q.imageId || "";
-    document.getElementById("editQText").value = q.question;
-    document.getElementById("editQC1").value = q.choice1;
-    document.getElementById("editQC2").value = q.choice2;
-    document.getElementById("editQC3").value = q.choice3;
-    document.getElementById("editQC4").value = q.choice4;
-    document.getElementById("editQCorrect").value = String(q.correct || 1);
-    if (q.imageId) {
-      google.script.run
-        .withSuccessHandler(function (res) {
-          if (res && res.ok && res.dataUrl) {
-            document.getElementById("editQImagePreview").src = res.dataUrl;
-            document.getElementById("editQImagePreviewBox").style.display = "flex";
-          }
-        })
-        .withFailureHandler(function () {})
-        .getQuestionImageDataUrl(appState.adminToken, q.imageId);
-    }
-  }
-  openModal("questionModal");
-}
-
-function onPickQuestionImage(evt) {
-  const file = evt.target.files && evt.target.files[0];
-  if (!file) return;
-  if (file.size > 2 * 1024 * 1024) {
-    showToast("ขนาดไฟล์รูปต้องไม่เกิน 2 MB", "error");
-    evt.target.value = "";
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = function (e) {
-    appState.pendingImageBase64 = e.target.result;
-    appState.pendingImageName = file.name;
-    appState.removeExistingImage = false;
-    document.getElementById("editQImagePreview").src = e.target.result;
-    document.getElementById("editQImagePreviewBox").style.display = "flex";
-  };
-  reader.readAsDataURL(file);
-}
-
-function clearQuestionImage() {
-  appState.pendingImageBase64 = "";
-  appState.pendingImageName = "";
-  appState.removeExistingImage = true;
-  document.getElementById("editQImageFile").value = "";
-  document.getElementById("editQImagePreview").src = "";
-  document.getElementById("editQImagePreviewBox").style.display = "none";
-}
-
-function submitSaveQuestion() {
-  const payload = {
-    id: document.getElementById("editQId").value,
-    setId: appState.adminSelectedSetId,
-    order: document.getElementById("editQOrder").value,
-    question: document.getElementById("editQText").value,
-    choice1: document.getElementById("editQC1").value,
-    choice2: document.getElementById("editQC2").value,
-    choice3: document.getElementById("editQC3").value,
-    choice4: document.getElementById("editQC4").value,
-    correct: Number(document.getElementById("editQCorrect").value),
-    imageId: document.getElementById("editQExistingImageId").value,
-    imageBase64: appState.pendingImageBase64,
-    imageName: appState.pendingImageName,
-    removeImage: appState.removeExistingImage
-  };
-  showLoading("กำลังบันทึกคำถาม...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) { showToast((res && res.message) || "บันทึกไม่สำเร็จ", "error"); return; }
-      closeModal("questionModal");
-      showToast(res.message, "success");
-      loadAdminQuestions(appState.adminSelectedSetId);
-      refreshBootstrap();
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("ผิดพลาด: " + err.message, "error");
-    })
-    .saveQuestion(appState.adminToken, payload);
-}
-
-function openBulkModal() {
-  if (!appState.adminSelectedSetId) {
-    showToast("กรุณาเลือกชุดคำถามก่อน", "warn");
-    return;
-  }
-  document.getElementById("bulkTextarea").value = "";
-  openModal("bulkModal");
-}
-
-function submitBulkQuestions() {
-  const raw = document.getElementById("bulkTextarea").value;
-  if (!raw.trim()) {
-    showToast("กรุณาวางข้อความคำถามก่อน", "warn");
-    return;
-  }
-  showLoading("กำลังนำเข้าคำถาม...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) { showToast((res && res.message) || "นำเข้าไม่สำเร็จ", "error"); return; }
-      closeModal("bulkModal");
-      showToast(res.message, "success");
-      loadAdminQuestions(appState.adminSelectedSetId);
-      refreshBootstrap();
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("ผิดพลาด: " + err.message, "error");
-    })
-    .bulkAddQuestions(appState.adminToken, appState.adminSelectedSetId, raw);
-}
-
-function confirmDeleteQuestion(qId) {
-  askConfirm("ต้องการลบคำถามข้อนี้ใช่หรือไม่?", function () {
-    showLoading("กำลังลบคำถาม...");
-    google.script.run
-      .withSuccessHandler(function (res) {
-        hideLoading();
-        if (!res || !res.ok) { showToast((res && res.message) || "ลบไม่สำเร็จ", "error"); return; }
-        showToast(res.message, "success");
-        loadAdminQuestions(appState.adminSelectedSetId);
-        refreshBootstrap();
-      })
-      .withFailureHandler(function (err) {
-        hideLoading();
-        showToast("ผิดพลาด: " + err.message, "error");
-      })
-      .deleteQuestion(appState.adminToken, qId);
-  });
-}
-
-function saveSettings() {
-  const obj = {
-    timePerQuestion: document.getElementById("cfgTimePerQ").value,
-    matchLength: document.getElementById("cfgMatchLen").value
-  };
-  showLoading("กำลังบันทึกการตั้งค่า...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) { showToast((res && res.message) || "บันทึกไม่สำเร็จ", "error"); return; }
-      appState.bootstrap.settings = res.settings;
-      document.getElementById("gameTimeSelect").value = res.settings.timePerQuestion;
-      document.getElementById("gameLengthSelect").value = res.settings.matchLength;
-      showToast(res.message, "success");
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("ผิดพลาด: " + err.message, "error");
-    })
-    .saveGameSettings(appState.adminToken, obj);
 }
 
 // ============================================================
@@ -3026,35 +1752,7 @@ function getBuildSummaryText(pNum) {
   }).join(", ");
 }
 
-function startPrepareMatch() {
-  if (appState.selectedPlaySetIds.length === 0) {
-    showToast("กรุณาเลือกชุดคำถามอย่างน้อย 1 ชุด", "warn");
-    return;
-  }
-  game.timePerQuestion = Number(document.getElementById("gameTimeSelect").value);
-  game.matchLength = document.getElementById("gameLengthSelect").value;
-
-  showLoading("กำลังโหลดคลังคำถามเข้าสู่สนาม...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) {
-        showToast((res && res.message) || "ไม่สามารถโหลดคำถามได้", "error");
-        return;
-      }
-      game.questionsPool = res.questions || [];
-      game.setNames = res.setNames || "";
-      enterBuildPhase();
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("โหลดคำถามไม่สำเร็จ: " + err.message, "error");
-    })
-    .getQuestionsForGame(appState.selectedPlaySetIds);
-}
-
 function enterBuildPhase() {
-  navigate("arena");
   game.phase = "build";
   game.winner = 0;
   game.players[1].ready = false;
@@ -3189,12 +1887,6 @@ function exitArena() {
   openTitleArena();
 }
 
-function exitTitleToMenu(page) {
-  stopGameLoop();
-  document.getElementById("titleOverlay").classList.remove("show");
-  navigate(page);
-}
-
 function renderTitleSetChips() {
   const box = document.getElementById("titleSetChips");
   if (!box) return;
@@ -3216,21 +1908,17 @@ function renderTitleSetChips() {
 function syncQuickSettings() {
   const t = document.getElementById("titleTimeSelect").value;
   const l = document.getElementById("titleLengthSelect").value;
-  document.getElementById("gameTimeSelect").value = t;
-  document.getElementById("gameLengthSelect").value = l;
   game.timePerQuestion = Number(t);
   game.matchLength = l;
 }
 
 function openTitleArena() {
-  navigate("arena");
   game.phase = "title";
   document.getElementById("titleOverlay").classList.add("show");
   document.getElementById("buildOverlay").classList.remove("show");
   document.getElementById("battleTopHud").style.display = "none";
   document.getElementById("battleBottomOverlay").classList.remove("show");
   document.getElementById("resultOverlay").classList.remove("show");
-  updateAdminUI();
   document.getElementById("titleTimeSelect").value = appState.bootstrap.settings.timePerQuestion || "20";
   document.getElementById("titleLengthSelect").value = appState.bootstrap.settings.matchLength || "normal";
   renderTitleSetChips();
@@ -3246,33 +1934,23 @@ function quickStartFromTitle(goBuild) {
     showToast("กรุณาแตะเลือกวิชาอย่างน้อย 1 ชุดด้านบนก่อนครับ", "warn");
     return;
   }
-  showLoading("กำลังโหลดคำถามเข้าสนาม...");
-  google.script.run
-    .withSuccessHandler(function (res) {
-      hideLoading();
-      if (!res || !res.ok) {
-        showToast((res && res.message) || "ไม่สามารถโหลดคำถามได้", "error");
-        return;
-      }
-      game.questionsPool = res.questions || [];
-      game.setNames = res.setNames || "";
-      document.getElementById("titleOverlay").classList.remove("show");
-      if (goBuild) {
-        enterBuildPhase();
-      } else {
-        navigate("arena");
-        initThreeArena();
-        rebuildMechaMesh(1);
-        rebuildMechaMesh(2);
-        startGameLoop();
-        startBattle();
-      }
-    })
-    .withFailureHandler(function (err) {
-      hideLoading();
-      showToast("โหลดคำถามไม่สำเร็จ: " + err.message, "error");
-    })
-    .getQuestionsForGame(appState.selectedPlaySetIds);
+  const built = buildQuestionsPool_(appState.selectedPlaySetIds);
+  if (built.questions.length === 0) {
+    showToast("ชุดคำถามที่เลือกไม่มีข้อที่สมบูรณ์พร้อมเล่น", "error");
+    return;
+  }
+  game.questionsPool = built.questions;
+  game.setNames = built.setNames;
+  document.getElementById("titleOverlay").classList.remove("show");
+  if (goBuild) {
+    enterBuildPhase();
+  } else {
+    initThreeArena();
+    rebuildMechaMesh(1);
+    rebuildMechaMesh(2);
+    startGameLoop();
+    startBattle();
+  }
 }
 
 function showBanner(text, dur) {
@@ -3494,7 +2172,8 @@ function checkMatchEnd() {
 
   const winLabel = game.winner === 0 ? "เสมอกันทั้งคู่!" : (game.winner === 1 ? "🏆 ผู้เล่น 1 (สีแดง) ชนะ!" : "🏆 ผู้เล่น 2 (สีน้ำเงิน) ชนะ!");
   document.getElementById("resultWinnerTitle").textContent = winLabel;
-  document.getElementById("resultSubText").textContent = "กำลังบันทึกผลการแข่งขันลง Google Sheets...";
+  const durationSec = Math.max(1, Math.round((Date.now() - game.matchStartMs) / 1000));
+  document.getElementById("resultSubText").textContent = "จบการแข่งขันแล้ว (ใช้เวลา " + durationSec + " วินาที)";
 
   document.getElementById("resultP1Box").innerHTML =
     "<strong>🔴 ผู้เล่น 1</strong><br>ตอบถูก: " + game.players[1].correctCount + " | ผิด: " + game.players[1].wrongCount +
@@ -3504,39 +2183,7 @@ function checkMatchEnd() {
     "<br>HP คงเหลือ: " + game.players[2].hp;
 
   document.getElementById("resultOverlay").classList.add("show");
-  saveCurrentMatch();
   return true;
-}
-
-function saveCurrentMatch() {
-  const durationSec = Math.max(1, Math.round((Date.now() - game.matchStartMs) / 1000));
-  const winnerText = game.winner === 0 ? "เสมอ" : (game.winner === 1 ? "ผู้เล่น 1 (แดง)" : "ผู้เล่น 2 (น้ำเงิน)");
-  const payload = {
-    setNames: game.setNames,
-    winner: winnerText,
-    p1Correct: game.players[1].correctCount,
-    p1Wrong: game.players[1].wrongCount,
-    p2Correct: game.players[2].correctCount,
-    p2Wrong: game.players[2].wrongCount,
-    p1Build: getBuildSummaryText(1),
-    p2Build: getBuildSummaryText(2),
-    durationSec: durationSec,
-    logs: game.answerLogs
-  };
-
-  google.script.run
-    .withSuccessHandler(function (res) {
-      if (res && res.ok) {
-        document.getElementById("resultSubText").textContent = "บันทึกผลการแข่งขันเรียบร้อยแล้ว (" + durationSec + " วินาที)";
-        refreshBootstrap();
-      } else {
-        document.getElementById("resultSubText").textContent = "บันทึกผลไม่สำเร็จ: " + ((res && res.message) || "");
-      }
-    })
-    .withFailureHandler(function (err) {
-      document.getElementById("resultSubText").textContent = "บันทึกผลไม่สำเร็จ: " + err.message;
-    })
-    .saveMatchResult(payload);
 }
 
 // ============================================================
@@ -5431,41 +4078,11 @@ function updateSceneAnimation(dt, elapsed) {
 }
 
 // ============================================================
-// 13. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ (ไม่บล็อกการโหลดด้วย getLocation)
+// 13. เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
 // ============================================================
-function applyInitialMode(isPlayerOnly) {
-  if (appState.playerOnlyMode && isPlayerOnly) return;
-  appState.playerOnlyMode = !!isPlayerOnly;
-  updateAdminUI();
-  if (appState.playerOnlyMode) {
-    openTitleArena();
-  }
-}
-
 window.addEventListener("load", function () {
-  // ตรวจ ?mode=play และเปิดหน้าเกม 3D เต็มหน้าจอทันทีทุก URL (รวม Dashboard เข้าไปในหน้าเกมแล้ว!)
-  try {
-    const params = new URLSearchParams(window.location.search || "");
-    if (String(params.get("mode") || "").toLowerCase() === "play") {
-      appState.playerOnlyMode = true;
-    }
-  } catch (e) {}
-
-  updateAdminUI();
   openTitleArena();
   refreshBootstrap();
-
-  if (typeof google !== "undefined" && google.script && google.script.url && google.script.url.getLocation) {
-    try {
-      google.script.url.getLocation(function (loc) {
-        const modeParam = loc && loc.parameter ? String(loc.parameter.mode || "").toLowerCase() : "";
-        if (modeParam === "play") {
-          appState.playerOnlyMode = true;
-          updateAdminUI();
-        }
-      });
-    } catch (e) {}
-  }
 });
 </script>
 </body>
